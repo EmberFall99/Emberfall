@@ -21,20 +21,20 @@ function computeMaxHP(): number {
 }
 function walkSpeed(): number {
     if (armourOn) {
-        return 1.43
+        return 1.65
     }
     return 1.1
 }
 // a snappier jump: the same height and the same reach at the faster walking speed, just quicker
 function jumpPower(): number {
     if (armourOn) {
-        return 4.82
+        return 5.56
     }
     return 3.7
 }
 function gravity(): number {
     if (armourOn) {
-        return 0.459
+        return 0.609
     }
     return 0.27
 }

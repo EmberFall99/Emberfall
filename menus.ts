@@ -14,6 +14,13 @@ let itemDesc = ["A knight's sword. Well made from fine steel.",
     "A wooden yeoman's bow.",
     "Shimmers with the glow of meteorite steel. As sharp as the day it was forged.",
     "Once a fine dagger, embellished with engravings. The pommel still bears the symbol of the Shadowed Men."]
+// which stat each weapon scales with (2 Strength, 3 Dexterity) and the level it needs to be wielded
+let itemStat = [2, 2, 3, 3, 3]
+let itemReq = [0, 3, 3, 5, 8]
+let statShort = ["STA", "CON", "STR", "DEX", "ATT"]
+function canWield(item: number): boolean {
+    return statLevel(itemStat[item]) >= itemReq[item]
+}
 let menuTop = 0
 // 0 = the list, 1 = the selected item's description, 2 = key items
 let menuPage = 0
@@ -67,7 +74,7 @@ function openMenu() {
             } else {
                 music.play(music.melodyPlayable(music.buzzer), music.PlaybackMode.InBackground)
             }
-        } else if (owns(menuSel)) {
+        } else if (owns(menuSel) && canWield(menuSel)) {
             loadout = menuSel
             music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
         } else {
@@ -122,7 +129,11 @@ function drawMenu() {
         let w = menuTop + r
         let y = 16 + r * 18
         menuRow(y, w == menuSel)
-        if (owns(w)) {
+        if (owns(w) && !(canWield(w))) {
+            // yours, but you're not strong / quick enough for it yet
+            m.drawTransparentImage(icons[itemIcon[w]], 8, y)
+            m.print(itemNames[w], 24, y + 2, 11)
+        } else if (owns(w)) {
             m.drawTransparentImage(icons[itemIcon[w]], 8, y)
             m.print(itemNames[w], 24, y + 2, 1)
         } else {
@@ -167,6 +178,9 @@ function drawMenu() {
         } else {
             m.print("No amulet.", 6, 88, 11)
         }
+    } else if (owns(menuSel) && !(canWield(menuSel))) {
+        m.print("Needs " + itemReq[menuSel] + " " + statNames[itemStat[menuSel]], 6, 88, 2)
+        m.print("Scales with " + statNames[itemStat[menuSel]], 6, 98, 13)
     } else if (owns(menuSel)) {
         m.print(itemTap[menuSel], 6, 88, 13)
         m.print(itemHold[menuSel], 6, 98, 13)
@@ -236,6 +250,12 @@ function drawInfoPage() {
             m.drawTransparentImage(icons[itemIcon[menuSel]], 6, 16)
             m.print(itemNames[menuSel], 22, 18, 1)
             printLines(itemDesc[menuSel], 34, 13)
+            // what it scales with, and what it needs (red if you don't have it yet)
+            m.fillRect(6, 84, 128, 1, 12)
+            m.print("Scales " + statShort[itemStat[menuSel]], 6, 90, 13)
+            if (itemReq[menuSel] > 0) {
+                m.print("Needs " + statShort[itemStat[menuSel]] + " " + itemReq[menuSel], 72, 90, canWield(menuSel) ? 7 : 2)
+            }
         } else {
             m.drawTransparentImage(icons[3], 6, 16)
             m.print("???", 22, 18, 11)

@@ -213,6 +213,7 @@ function setupEnemy(i: number) {
             // back on his throne, Cordials refilled
             eState[i] = "throne"
             rhCordials = 3
+            rhEscaped = false
             rhPoise = 0
             if (redHandDead) {
                 eAlive[i] = 0

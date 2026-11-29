@@ -223,6 +223,8 @@ let rhPoise = 0
 let rhStep = 1
 let rhFired = false
 let rhRollDir = 1
+// he's already rolled away once to drink: he has to attack before he tries again
+let rhEscaped = false
 let hasHorn = false
 let hasDagger = false
 let merchantAwake = false

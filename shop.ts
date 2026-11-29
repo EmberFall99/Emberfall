@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- the merchant (Ashen Forde, area 14)
-// Asleep on the job until you blow the Red Hand's horn at her. Then she trades: amulets for souls.
+// Asleep on the job until you blow the Red Hand's horn at her. Then she trades: amulets for embers.
 let MERCHANT_TALK_X = 108
 let shopSel = 0
 let shopPanel: Sprite = null
@@ -83,7 +83,7 @@ function drawShop() {
     m.drawRect(0, 0, 140, 106, 9)
     m.drawRect(1, 1, 138, 104, 8)
     m.print("AMULETS", 4, 4, 9)
-    m.print("Souls " + souls, 136 - ("Souls " + souls).length * 6, 4, 5)
+    m.print("Embers " + souls, 136 - ("Embers " + souls).length * 6, 4, 5)
     for (let r = 0; r <= 3; r++) {
         let y = 16 + r * 16
         if (r == shopSel) {

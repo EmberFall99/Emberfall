@@ -31,6 +31,10 @@ function loadGame() {
     spawnArea = st[6]
     spawnX = st[7]
     loadout = st[8]
+    if (!(canWield(loadout))) {
+        // (saves from before weapons had stat requirements)
+        loadout = 0
+    }
     stainSouls = st[9]
     stainArea = st[10]
     stainX = st[11]

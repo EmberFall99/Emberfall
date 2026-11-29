@@ -44,8 +44,9 @@ function redHandThink(i: number, dist: number): Image {
             eState[i] = "drink"
             eFrame[i] = 0
             return rhDrink[0]
-        } else if (hurt && d <= 46 && eFrame[i] > 14) {
-            // too close to drink: roll away first
+        } else if (hurt && d <= 46 && eFrame[i] > 14 && !(rhEscaped)) {
+            // too close to drink: roll away first (only once - if you stay on him, he fights)
+            rhEscaped = true
             rhStartRoll(i, 0 - sign(dist))
             return rhRoll[0]
         }
@@ -58,6 +59,7 @@ function redHandThink(i: number, dist: number): Image {
         }
         if (eFrame[i] > eWait[i] && Math.abs(py) < 30) {
             eFrame[i] = 0
+            rhEscaped = false
             let pick = randint(1, 3)
             if (d < 34) {
                 rhStep = 1
@@ -216,7 +218,12 @@ function rhRecover(i: number, ticks: number) {
     eFrame[i] = 0
     eWait[i] = ticks
 }
+// a roll carries him about 38px. Backed into a wall? He rolls the other way - straight past you.
+let RH_ROLL_LEN = 38
 function rhStartRoll(i: number, dir: number) {
+    if (dir > 0 && eX[i] + RH_ROLL_LEN > eMax[i] || dir < 0 && eX[i] - RH_ROLL_LEN < eMin[i]) {
+        dir = 0 - dir
+    }
     rhRollDir = dir
     eState[i] = "roll"
     eFrame[i] = 0

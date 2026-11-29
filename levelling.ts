@@ -1,6 +1,8 @@
 // ---------------------------------------------------------------- levelling + embers
 function levelCost(): number {
-    return 100 + 50 * totalLv
+    // climbs steadily, then much faster past 20 levels in total: a 30 in a stat is a commitment
+    let past = Math.max(0, totalLv - 20)
+    return 100 + 50 * totalLv + 4 * past * past
 }
 function statCost(stat: number): number {
     // attunement (extra Cordials) costs double
@@ -21,12 +23,20 @@ function statLevel(stat: number): number {
     }
     return lvAtt
 }
+let STAT_CAP = 30
 function statMaxed(stat: number): boolean {
-    // attunement is capped at 5 Cordials (2 levels) for now; other stats at level 10
+    // attunement is capped at 5 Cordials (2 levels) for now; Strength and Dexterity at 30; the rest at 10
     if (stat == 4) {
         return lvAtt >= 2
+    } else if (stat == 2 || stat == 3) {
+        return statLevel(stat) >= STAT_CAP
     }
     return statLevel(stat) >= 10
+}
+// Strength / Dexterity damage bonus, front-loaded like Dark Souls: +12% a level to 10, +8% to 20, +4% to 30
+// (30 = x3.4)
+function statBonus(lv: number): number {
+    return 0.12 * Math.min(lv, 10) + 0.08 * Math.max(0, Math.min(lv, 20) - 10) + 0.04 * Math.max(0, Math.min(lv, 30) - 20)
 }
 function emberMul(): number {
     if (embered) {
@@ -35,11 +45,11 @@ function emberMul(): number {
     return 1
 }
 function meleeMul(): number {
-    return (1 + 0.08 * lvStr) * emberMul() * curseMul()
+    return (1 + statBonus(lvStr)) * emberMul() * curseMul()
 }
 // the katana scales with dexterity, not strength
 function katanaMul(): number {
-    return (1 + 0.1 * lvDex) * emberMul() * curseMul()
+    return (1 + statBonus(lvDex)) * emberMul() * curseMul()
 }
 function weaponMul(): number {
     if (loadout == 3 || loadout == 4) {
@@ -48,8 +58,9 @@ function weaponMul(): number {
     }
     return meleeMul()
 }
+// bows scale a little less than blades: you're safer at range, so it pays less (30 Dex = x2.9)
 function rangedMul(): number {
-    return (1 + 0.1 * lvDex) * emberMul() * curseMul()
+    return (1 + 0.8 * statBonus(lvDex)) * emberMul() * curseMul()
 }
 function buyStat(stat: number) {
     let cost = statCost(stat)
@@ -117,7 +128,7 @@ function updateEmbers() {
         }
     }
 }
-// the bonfire menu: spend souls on stats (the world is frozen with pushScene, like the equipment menu)
+// the bonfire menu: spend embers on stats (the world is frozen with pushScene, like the equipment menu)
 function openLevelMenu() {
     let snap = image.screenImage().clone()
     game.pushScene()
@@ -145,14 +156,14 @@ function openLevelMenu() {
     controller.B.onEvent(ControllerButtonEvent.Pressed, closeMenu)
 }
 let statNames = ["Stamina", "Constitution", "Strength", "Dexterity", "Attunement"]
-let statInfo = ["+10 max stamina", "+12 max health", "+8% melee, cheaper block", "+10% bow, faster aim", "+1 Cordial (max 5)"]
+let statInfo = ["+10 max stamina", "+12 max health", "Sword damage, block", "Bow, katana, dagger", "+1 Cordial (max 5)"]
 function drawLevelMenu() {
     let m2 = lvPanel.image
     m2.fill(15)
     m2.drawRect(0, 0, 150, 108, 4)
     m2.drawRect(1, 1, 148, 106, 14)
     m2.print("BONFIRE", 6, 4, 4)
-    m2.print("Souls " + souls, 76, 4, 5)
+    m2.print("Embers " + souls, 70, 4, 5)
     for (let r2 = 0; r2 <= 5; r2++) {
         let y2 = 18 + r2 * 12
         if (r2 == lvSel) {

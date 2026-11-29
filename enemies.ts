@@ -16,8 +16,8 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
     }
     // corrupted bandits: any heavy (sword heavy, power shot) stuns them outright.
     // Anything else that would land rolls a d6: 1 = it parries you, 2 = it dodges, 3-6 = the hit lands.
-    let banditDown = eState[i] == "stunned" || eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "dodge"
-    if (eType[i] == "bandit" && eState[i] == "dodge") {
+    let banditDown = eState[i] == "stunned" || eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "dodge" || eState[i] == "dodgeIn"
+    if (eType[i] == "bandit" && (eState[i] == "dodge" || eState[i] == "dodgeIn")) {
         return false
     }
     if (eType[i] == "bandit" && !(banditDown) && !(heavy)) {
@@ -48,6 +48,11 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         } else if (roll == 2) {
             eDir[i] = sign(fromX - eX[i])
             eState[i] = "dodge"
+            if (!(melee)) {
+                // an arrow: it ducks under it and comes on at you
+                eDir[i] = sign(px - eX[i])
+                eState[i] = "dodgeIn"
+            }
             eFrame[i] = 0
             music.play(music.melodyPlayable(music.footstep), music.PlaybackMode.InBackground)
             return false
@@ -471,7 +476,12 @@ function banditThink(i: number, dist: number): Image {
         eDir[i] = sign(dist)
         let d = Math.abs(dist)
         if (d > 44) {
-            eX[i] = eX[i] + eDir[i] * 1.3
+            // you're drawing a bow on it: it rushes you
+            if (pState == "aim" || pState == "shoot" || pState == "loose") {
+                eX[i] = eX[i] + eDir[i] * 2
+            } else {
+                eX[i] = eX[i] + eDir[i] * 1.3
+            }
             im = bdWalk[Math.idiv(animT, 4) % 2]
         } else if (d < 22 && eFrame[i] < eWait[i] - 10) {
             eX[i] = eX[i] - eDir[i] * 0.9
@@ -563,11 +573,22 @@ function banditThink(i: number, dist: number): Image {
             eFrame[i] = 0
             eWait[i] = 12
         }
+    } else if (st == "dodgeIn") {
+        // a quick dash forwards, closing on an archer
+        im = bdDodge
+        if (eFrame[i] < 10 && Math.abs(dist) > 26) {
+            eX[i] = eX[i] + eDir[i] * 2.4
+        }
+        if (eFrame[i] > 13) {
+            eState[i] = "stalk"
+            eFrame[i] = 0
+            eWait[i] = 10
+        }
     } else if (st == "hurt") {
         im = bdHurt
         if (eFrame[i] > 8) {
-            // half the time it slips straight back out of reach
-            if (randint(1, 2) == 1) {
+            // up close, half the time it slips straight back out of reach. Shot from afar, it keeps coming.
+            if (randint(1, 2) == 1 && Math.abs(dist) < 50) {
                 eState[i] = "dodge"
             } else {
                 eState[i] = "stalk"

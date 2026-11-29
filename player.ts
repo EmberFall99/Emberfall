@@ -33,7 +33,7 @@ function takeDamage() {
                 music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
             } else if (pState == "block" && dmgDir == 0 - pDir) {
                 // blocked by the shield: costs stamina instead of health
-                stamina += 0 - dmgIn * 1.3 * (1 - 0.05 * lvStr)
+                stamina += 0 - dmgIn * 1.3 * (1 - 0.05 * Math.min(lvStr, 10))
                 stamDelay = 25
                 invuln = 8
                 kb = dmgDir * 0.8
@@ -475,9 +475,9 @@ function doAction() {
             pState = "idle"
         }
     } else if (pState == "roll" && armourOn) {
-        // the armour: a quicker roll over the same ground (same invincible frames)
+        // the armour: a quicker, slightly longer roll (same invincible frames)
         if (pFrame < 11) {
-            px += pDir * 2.9
+            px += pDir * 3.3
         }
         if (pFrame > 15) {
             pState = "idle"

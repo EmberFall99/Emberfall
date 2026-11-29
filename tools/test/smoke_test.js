@@ -232,7 +232,9 @@ check('back up the stair to the hollow', G.get('area') == 18 && Math.abs(G.get('
 // the weapon menu scrolls
 G.set('px', 100); G.set('pState', 'idle'); G.run(2); G.set('loadout', 0); G.run(2); G.press('menu'); G.press('down'); G.press('down'); G.press('down');
 check('the weapon menu scrolls to show the Katana', G.get('menuSel') == 3 && G.get('menuTop') == 1);
-G.press('A'); G.press('B'); G.run(2);
+G.set('lvDex', 0); G.press('A');
+check('the Katana needs 5 Dexterity: not yet', G.get('loadout') == 0 && !G.get('canWield(3)'));
+G.set('lvDex', 5); G.press('A'); G.press('B'); G.run(2);
 check('equipping the Katana', G.get('loadout') == 3);
 G.set('lvDex', 0); const k0 = G.get('weaponMul()'); G.set('lvDex', 5); const k5 = G.get('weaponMul()'); G.set('lvStr', 9); const k9 = G.get('weaponMul()'); G.set('lvStr', 2);
 check('the Katana scales with dexterity, not strength', k5 > k0 && k9 == k5);
@@ -551,6 +553,45 @@ function inFolke(Gx) {
   const pre = JSON.parse(JSON.stringify(G.store)); pre.ef_flags = pre.ef_flags.slice(0, 25);
   const P7 = load(pre);
   check('a save from before part two still loads', !P7.get('hasTalisman') && !P7.get('shadowCloak') && !P7.get('friendFolkeDone'));
+}
+
+// ---- balance pass (v0.11.1)
+{
+  const B = load(JSON.parse(JSON.stringify(G.store)));
+  const mul = (lv) => { B.set('lvDex', lv); B.set('embered', false); B.set('armourOn', false); return B.get('katanaMul()'); };
+  check('Dexterity caps at 30, front-loaded: x2.2 at 10, x3.0 at 20, x3.4 at 30', Math.abs(mul(10) - 2.2) < 1e-9 && Math.abs(mul(20) - 3.0) < 1e-9 && Math.abs(mul(30) - 3.4) < 1e-9 && B.get('statMaxed(3)') && !(B.set('lvDex', 29), B.get('statMaxed(3)')));
+  B.set('lvDex', 30);
+  check('...bows scale a little less than blades', B.get('rangedMul()') < B.get('katanaMul()'));
+  B.set('totalLv', 10); const c10 = B.get('levelCost()'); B.set('totalLv', 40); const c40 = B.get('levelCost()');
+  check('levels get much dearer past 20 in total', c10 == 600 && c40 == 100 + 2000 + 1600);
+  check('weapon requirements: S&S Str 3, Bow Dex 3, Katana Dex 5, Rusted Dagger Dex 8', B.get('itemReq').join() == '0,3,3,5,8' && B.get('itemStat').join() == '2,2,3,3,3');
+  // an old save with a weapon you no longer meet the requirement for falls back to the sword
+  const sv = JSON.parse(JSON.stringify(G.store)); sv.ef_stats[3] = 0; sv.ef_stats[8] = 3;
+  check('...a save holding a weapon you can\'t wield yet loads with the sword', load(sv).get('loadout') == 0);
+  // a bandit shot from range dashes in under the arrow
+  B.get('goToArea(15)'); B.set('pState', 'idle'); B.set('invuln', 1e9); B.set('px', 20); B.set('forceRoll', 2);
+  const bi = 8; B.get('eX[' + bi + '] = 100'); B.get('eState[' + bi + '] = "stalk"'); B.get('eAlive[9] = 0');
+  B.get('hitEnemy(' + bi + ', 10, false, 90)'); const x0 = B.get('eX')[bi]; B.run(12);
+  check('a bandit dodging an arrow dashes in at you, not away', B.get('eX')[bi] < x0 - 10, 'x ' + x0 + ' -> ' + B.get('eX')[bi].toFixed(1));
+  B.set('forceRoll', 0);
+}
+{
+  // the Red Hand, low and backed into the wall: he rolls past you, and only once before he fights
+  const R = load(JSON.parse(JSON.stringify(G.store)));
+  R.set('redHandDead', false); R.get('goToArea(24)'); R.set('gameState', 'play'); R.set('invuln', 1e9);
+  const rh = R.get('RH');
+  R.get('eState[' + rh + '] = "stalk"'); R.get('eX[' + rh + '] = 146'); R.get('eHP[' + rh + '] = 60'); R.get('eFrame[' + rh + '] = 20');
+  R.set('px', 120); R.set('pState', 'idle'); R.tick();
+  check('cornered and hurt, the Red Hand rolls out past you', R.get('eState')[rh] == 'roll' && R.get('rhRollDir') == -1);
+  let rolls = 0, attacked = false, last = '';
+  for (let t = 0; t < 200; t++) {
+    R.set('px', Math.max(20, Math.min(140, R.get('eX')[rh] + 20 * (R.get('eX')[rh] < 80 ? 1 : -1)))); R.set('pState', 'idle'); R.set('hp', 100);
+    R.tick(); const st = R.get('eState')[rh];
+    if (st == 'roll' && last != 'roll') rolls++;
+    if (['windup', 'lungeUp', 'cut', 'lunge', 'throwUp', 'throw', 'drink'].indexOf(st) >= 0) attacked = true;
+    last = st;
+  }
+  check('...and doesn\'t just keep rolling: he fights (or drinks)', attacked, rolls + ' rolls');
 }
 
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');

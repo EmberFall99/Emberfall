@@ -201,8 +201,16 @@ Neither tool can show what the game *looks* like or how it *feels* – Charlie p
   sword's frames in the bow's slot (index 2) so the katana can sit at index 3.
 - **Weapon menu:** a scrolling list (`WEAPON_ROWS` = 3 visible, `menuTop`) with the amulet slot underneath.
   To add a weapon: extend `itemNames/itemTap/itemHold/itemHint/itemIcon` and `owns()` in `menus.ts`.
-- **Levelling:** `lvSta/lvCon/lvStr/lvDex/lvAtt`; cost `100 + 50 × totalLv`; Attunement costs double and is
-  capped at 2 levels (5 Cordials) via `statMaxed()` – a future item should lift that cap.
+- **Levelling:** `lvSta/lvCon/lvStr/lvDex/lvAtt`; cost `100 + 50 × totalLv + 4 × (totalLv − 20)²` past 20 levels;
+  Attunement costs double and is capped at 2 levels (5 Cordials) via `statMaxed()`. Strength and Dexterity cap at
+  `STAT_CAP` 30, Stamina and Constitution at 10. Damage scaling (v0.11.1, Charlie's call: maxed Dex should feel like
+  one-shotting mobs): `statBonus(lv)` = +12%/level to 10, +8% to 20, +4% to 30 (×2.2 / ×3.0 / ×3.4).
+  `meleeMul()` (Str: sword, sword & shield), `katanaMul()` (Dex: katana, Rusted Dagger, ghost dagger),
+  `rangedMul()` (Dex ×0.8 of the bonus: the bow). Shield block cost uses Str up to 10.
+- **Weapon requirements** (`menus.ts`: `itemStat`, `itemReq`, `canWield()`): Sword –, Sword & Shield Str 3, Bow Dex 3,
+  Katana Dex 5, Rusted Dagger Dex 8 (legendary weapons later may need 20). Unmet = greyed in the list, "Needs 5
+  Dexterity" in red, can't be equipped; the info page shows "Scales DEX / Needs DEX 5". A save holding a weapon
+  you can't wield loads with the sword. The UI says **Embers** everywhere (the variable is still `souls`).
   Ember glow: carrying ≥ `EMBER_AT` (1.0) × next level cost → +20% damage, −20% damage taken, +20% stamina regen.
 - **Souls-like rules:** resting or dying respawns every enemy (`resetWorld()`); dying drops all souls as a
   bloodstain (`stainSouls/stainArea/stainX/stainH`) – drawn as a smouldering heap of embers (`stainImgs`) with
@@ -327,8 +335,8 @@ Built as agreed: the armoured samurai kneels at the crypt altar (`SAMURAI_X` 73,
 General's Armour" → `choose()`: "Are you sure? This action can only be undone with a pardon." (A: Equip, B: Leave it).
 Equipping (`armourOn`, saved) shows the contract: "THE RED HAND." (or "...Fulfilled." if he's dead – `contractFulfilled()`).
 It can't be removed yet. The curse (`armour.ts`): `computeMaxHP()` halves max HP; `cordialHeal()` halves healing;
-`walkSpeed()` 1.43 (+30%); roll 2.9px/tick for 11 ticks, done at 15 (same i-frames; Focus still wins);
-`jumpPower()` 4.82 / `gravity()` 0.459 = the same height (~25px) and reach at the faster walk, in ~21 ticks;
+`walkSpeed()` 1.65 (+50%, v0.11.1); roll 3.3px/tick for 11 ticks, done at 15 (same i-frames; Focus still wins);
+`jumpPower()` 5.56 / `gravity()` 0.609 = the same height (~25px) and reach at the faster walk, in ~18 ticks;
 `curseMul()` ×1.2 to all damage below 30% HP (a red aura shows it; stacks with the ember glow).
 **Blood offering:** while armoured, tap B = roll on release; hold B (9 ticks, standing on the ground) = `offering`:
 arms out (`kOffer`), −1 HP every 2 ticks (never below 1), red drops rising; let go to stop. Hits interrupt it.
@@ -359,6 +367,13 @@ The menu gains an armour page.
 - Glargon at the top of the mountain (the glass of wine). A way back to earlier areas later (like Dark Souls' crow).
 - The Shrine of the Justicar (the pardon; your friend's name). Enemies of the Shadowed Men.
 - The foot of the mountain, and Glargon at the top (the glass of wine). Maybe reuse the horn.
+
+### Balance pass *(v0.11.1, from Charlie's playtest)*
+Str/Dex cap 30 with the front-loaded curve and dearer levels; bow scales at 0.8; weapon requirements in the menu;
+"Souls" → "Embers" in the bonfire menu and shop; armour walk +50% (and a longer roll). Bandits shot from range
+dodge *forward* (`dodgeIn`, untouchable, stops ~26px short), don't slip back after a ranged hit from afar, and rush
+(2 px/tick) while you're aiming or shooting. The Red Hand: `rhStartRoll()` rolls the other way (past you) if a
+roll would hit the wall; his hurt-escape roll happens once (`rhEscaped`) and resets when he starts an attack.
 
 ## 7. Known limits / gotchas
 
