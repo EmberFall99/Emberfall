@@ -461,5 +461,97 @@ function inFolke(Gx) {
   check('...and it stays on after a save and reload', A3.get('armourOn') && A3.get('maxHP') == Math.floor((100 + 12 * lvCon) / 2));
 }
 
+// ---- chunk 7: Folkewood, part two - the dragon cult, frost, the talisman, your friend and the cloak
+{
+  const lay = JSON.parse(require('child_process').execSync("python3 -c \"import sys,json; sys.path.insert(0,'tools/art'); import pixrig8 as C; print(json.dumps([C.ROOF, C.LADDER_X, C.TALISMAN_X, C.FIRE_X, C.FRIEND_X, C.DOOR_X]))\"").toString());
+  const C = load(JSON.parse(JSON.stringify(G.store)));
+  const pa = C.get('platArea'), q = pa.indexOf(31), l = C.get('ladArea').indexOf(31);
+  check('the cult art and the game agree (roof, ladder, talisman, bonfire, friend, door)',
+    C.get('platX1')[q] == lay[0][0] && C.get('platX2')[q] == lay[0][1] && C.get('platH')[q] == lay[0][2] && C.get('ladX')[l] == lay[1] && C.get('ladTop')[l] == lay[0][2] &&
+    C.get('TALISMAN_X') == lay[2] && C.get('SQUARE_FIRE_X') == lay[3] && C.get('FRIEND_FOLKE_X') == lay[4] && C.get('CULT_DOOR_X') == lay[5] - 16);
+  // before the dragon, there's no way on
+  inFolke(C); C.get('goToArea(30)'); C.set('dragonDone', true); C.get('goToArea(30)'); C.set('px', 150); C.set('pState', 'idle'); C.run(12, ['right']);
+  check('past the frozen bandits: the dragon cult\'s hall', C.get('area') == 31 && C.get('curMusic') == 'wind');
+  const roster = [36, 37, 38].map(i => C.get('eType')[i] + '@' + C.get('eH')[i]);
+  check('two ice casters on the roof, a warrior in the street', roster.join(',') == 'caster@40,caster@40,cultist@0', roster.join(','));
+  // the warrior: keep it out of the way while the casters are tested
+  C.get('eX[38] = 150'); C.get('eState[38] = "recover"'); C.get('eFrame[38] = -9999');
+  C.set('px', 20); C.set('pDir', -1); C.set('invuln', 0); C.set('hp', 112);
+  let iceSeen = false, hit = false;
+  for (let t = 0; t < 200 && !hit; t++) { C.set('px', 20); C.set('pState', 'idle'); C.tick(); if (C.get('ibOn').some(b => b)) iceSeen = true; if (C.get('hp') < 112) hit = true; }
+  check('the casters lob ice balls down into the street', iceSeen && hit);
+  check('...an ice ball hurts and builds frost', C.get('frost') > 0 && C.get('frost') < 100, 'frost ' + C.get('frost'));
+  C.get('eAlive[36] = 0'); C.get('eAlive[37] = 0'); C.get('dropAllIce()'); C.set('pState', 'idle'); C.run(140);
+  check('...frost drains away when they leave you be', C.get('frost') == 0 || C.get('frost') < 5);
+  // the warrior: two swings, each packs on frost - keep taking them and you freeze
+  C.get('eX[38] = 60'); C.get('eState[38] = "chase"'); C.get('eFrame[38] = 50'); C.get('eWait[38] = 0');
+  C.set('px', 75); C.set('pDir', -1); C.set('pState', 'idle'); C.set('frost', 0); C.set('invuln', 0);
+  let combo = [], froze = false, frozeAt = -1;
+  for (let t = 0; t < 400 && !froze; t++) {
+    C.set('hp', 112); if (C.get('invuln') > 0 && C.get('pState') != 'frozen') C.set('invuln', 0);
+    if (C.get('pState') == 'hurt' && C.get('pFrame') > 14) C.set('pState', 'idle');
+    C.set('px', Math.min(C.get('px'), C.get('eX')[38] + 15));
+    C.tick(); const st = C.get('eState')[38]; if (combo[combo.length - 1] != st) combo.push(st);
+    if (C.get('pState') == 'frozen') { froze = true; frozeAt = t; }
+  }
+  check('the cult warrior swings twice, then rests on the axe', combo.join(',').indexOf('windup1,strike1,windup2,strike2,recover') >= 0, combo.slice(0, 8).join(' > '));
+  check('...its hits build frost until you freeze solid', froze);
+  const fx = C.get('px'); C.run(10, ['right']);
+  check('...frozen: you can\'t move', C.get('pState') == 'frozen' && C.get('px') == fx && C.get('frozenT') == 50);
+  C.set('hp', 112); C.get('eState[38] = "recover"'); C.get('eFrame[38] = -9999'); C.run(45);
+  check('...and then you thaw', C.get('pState') != 'frozen');
+  // up the ladder to the roof: the talisman
+  C.get('eAlive[38] = 0'); C.set('invuln', 1e9);
+  C.set('px', C.get('ladX')[l]); C.set('pState', 'idle'); C.set('py', 0); C.run(2); C.run(2, ['up']); C.run(80, ['up']);
+  check('up the ladder onto the hall roof', C.get('py') == 40 && C.get('pState') != 'climb');
+  C.get('eAlive[36] = 1'); C.get('eAlive[37] = 1'); C.get('setupEnemy(36)'); C.get('setupEnemy(37)');
+  C.set('pState', 'idle');
+  for (let t = 0; t < 160 && !C.get('hasTalisman'); t++) C.run(1, ['left']);
+  check('the cult talisman, at the far end of the roof', C.get('hasTalisman'));
+  C.press('menu'); C.press('right'); C.press('right');
+  check('...a key item', C.get('menuPage') == 2);
+  C.press('B'); C.run(2);
+  // on to the square
+  C.get('goToArea(31)'); C.set('px', 150); C.set('py', 0); C.set('pState', 'idle'); C.run(12, ['right']);
+  check('the frozen square: a bonfire and your friend', C.get('area') == 32 && C.get('hasBonfire()') && !C.get('friend').flags.inv && C.get('eArea').indexOf(32) < 0);
+  C.set('px', 120); C.set('pState', 'idle'); C.run(20, ['right']);
+  check('the door to the cult\'s master is sealed with ice', C.get('px') <= C.get('CULT_DOOR_X') && !C.get('lockedPrompt').flags.inv);
+  const S0 = JSON.parse(JSON.stringify(C.store));
+  // accept
+  const tap = (Gx, k) => { Gx.keys.add(k); Gx.tick(); Gx.keys.delete(k); Gx.run(2); };
+  C.keys.delete('A'); C.set('waitRelease', false); C.set('aHeld', 0);
+  C.set('px', C.get('FRIEND_FOLKE_X') - 12); C.set('pState', 'idle'); C.run(3);
+  check('he\'s waiting for you by the fire', C.get('talkTarget') == 'friend2');
+  C.set('forceChoice', 1); tap(C, 'A'); C.run(40);
+  check('"I told you we were more than Kindlings..." (and the dagger)', C.printed.some(t => t.indexOf('Kindlings.') >= 0) && C.printed.some(t => t.indexOf('dagger') >= 0) && C.printed.some(t => t.indexOf('honorary') >= 0));
+  check('A: Accept - "Take one of our cloaks..."', C.get('shadowCloak') && C.printed.some(t => t.indexOf('Take one') >= 0) && C.printed.some(t => t.indexOf('foot of the') >= 0));
+  check('...then he\'s gone', C.get('friendFolkeDone') && C.get('friend').flags.inv && C.get('gameState') == 'play');
+  check('...your cape turns black', C.get('cloakDst').indexOf(C.get('knight').image) >= 0 || C.get('cloakDst').some(im => C.get('faced')(im, -1) === C.get('knight').image || C.get('faced')(im, 1) === C.get('knight').image));
+  C.set('pState', 'idle'); C.set('invuln', 0); C.set('hp', 100); C.set('pDir', 1);
+  C.set('rangedIn', 20); C.set('rangedDir', 1); C.tick();
+  check('...ranged hits from behind do nothing', C.get('hp') == 100);
+  C.set('invuln', 0); C.set('pState', 'idle'); C.set('rangedIn', 20); C.set('rangedDir', -1); C.tick();
+  check('...but from the front they still land', C.get('hp') < 100);
+  C.set('pState', 'idle'); C.set('hp', 100); C.get('freezePlayer()');
+  check('...frost holds you half as long', C.get('frozenT') == 25);
+  C.run(30);
+  const K = load(JSON.parse(JSON.stringify(C.store)));
+  check('the talisman, the cloak and his leaving all survive a save and reload', K.get('hasTalisman') && K.get('shadowCloak') && K.get('friendFolkeDone'));
+  // decline
+  const N = load(S0);
+  N.get('goToArea(32)'); N.keys.delete('A'); N.set('waitRelease', false); N.set('aHeld', 0); N.set('gameState', 'play');
+  N.set('px', N.get('FRIEND_FOLKE_X') - 12); N.set('pState', 'idle'); N.run(3);
+  N.set('forceChoice', 2); tap(N, 'A'); N.run(40);
+  check('B: Do not accept - "No? Well, no matter..."', !N.get('shadowCloak') && N.get('friendFolkeDone') && N.printed.some(t => t.indexOf('No? Well') >= 0));
+  N.set('pState', 'idle'); N.set('invuln', 0); N.set('hp', 100); N.set('pDir', 1); N.set('rangedIn', 20); N.set('rangedDir', 1); N.tick();
+  check('...without the cloak, hits from behind land', N.get('hp') < 100);
+  N.set('pState', 'idle'); N.get('freezePlayer()');
+  check('...and frost holds you the full time', N.get('frozenT') == 50);
+  // a save from before chunk 7 still loads
+  const pre = JSON.parse(JSON.stringify(G.store)); pre.ef_flags = pre.ef_flags.slice(0, 25);
+  const P7 = load(pre);
+  check('a save from before part two still loads', !P7.get('hasTalisman') && !P7.get('shadowCloak') && !P7.get('friendFolkeDone'));
+}
+
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');
 process.exit(failures ? 1 : 0);

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.10.1"
+let VERSION = "v0.11.0"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {
@@ -93,6 +93,15 @@ for (let kn2 = 0; kn2 <= KNIVES - 1; kn2++) {
     kn.z = 6
     knSpr.push(kn)
 }
+// the casters' ice balls, and the cult talisman on the roof
+for (let ib2 = 0; ib2 <= ICE - 1; ib2++) {
+    let ibs = sprites.create(iceballImgs[0], SpriteKind.Scenery)
+    ibs.setFlag(SpriteFlag.Invisible, true)
+    ibs.z = 6
+    ibSpr.push(ibs)
+}
+let talismanItem = sprites.create(talismanImg, SpriteKind.Scenery)
+talismanItem.setFlag(SpriteFlag.Invisible, true)
 let hornItem = sprites.create(hornImg, SpriteKind.Scenery)
 hornItem.setFlag(SpriteFlag.Invisible, true)
 let daggerItem = sprites.create(daggerImg, SpriteKind.Scenery)

@@ -9,7 +9,7 @@ import json, os, sys, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'art'))
-import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, textart as T
+import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, pixrig8 as C, textart as T
 
 def grid(g): return g.p if hasattr(g, 'p') else g
 def fit(t, size, font, spacing, room=152):
@@ -144,6 +144,19 @@ single('dragonHeadImg', 'dragonHead', F.dragon_head(False))
 single('dragonJawImg', 'dragonHeadBreathing', F.dragon_head(True))
 single('dragonShadowImg', 'dragonShadow', F.shadow_frame())
 anim('breathImgs', 'dragonBreath', F.breath_frames(), 80)
+# ---- chunk 7: the dragon cultists, their ice balls, the talisman
+CF = C.caster_frames()
+for var, name, key in [('csIdle', 'cultCasterIdle', 'idle'), ('csWind', 'cultCasterWindup', 'wind'), ('csThrow', 'cultCasterThrow', 'throw'),
+                       ('csHurt', 'cultCasterHurt', 'hurt'), ('csDead', 'cultCasterDead', 'dead')]:
+    single(var, name, CF[key])
+CW = C.warrior_frames()
+for var, name, key in [('cwIdle', 'cultWarriorIdle', 'idle'), ('cwWindup1', 'cultWarriorWindup1', 'windup1'), ('cwStrike1', 'cultWarriorStrike1', 'strike1'),
+                       ('cwWindup2', 'cultWarriorWindup2', 'windup2'), ('cwStrike2', 'cultWarriorStrike2', 'strike2'),
+                       ('cwHurt', 'cultWarriorHurt', 'hurt'), ('cwDead', 'cultWarriorDead', 'dead')]:
+    single(var, name, CW[key])
+anim('cwWalk', 'cultWarriorWalk', [CW['walk1'], CW['walk2']], 220)
+anim('iceballImgs', 'iceBall', C.iceball_frames(), 100)
+single('talismanImg', 'cultTalisman', C.talisman_pickup())
 # ---- the Indentured General's Armour
 single('samuraiImg', 'samuraiKneeling', F.samurai_kneeling())
 array('kOffer', [('knightOffering' + LN[i], f) for i, f in enumerate(F.offering_frames())])
@@ -209,7 +222,8 @@ for var, name, g in [('bgField', 'bgFrostbittenField', Z.bg_battlefield()), ('bg
                      ('bgCrypt3', 'bgCryptPits', V.bg_crypt3()), ('bgCrypt4', 'bgCryptAltar', V.bg_crypt4()),
                      ('bgThrone', 'bgRedHandThrone', X.bg_throne_with_poles()), ('bgCamp3Open', 'bgCampApproachOpen', X.bg_camp3_open()),
                      ('bgFolkeRoad', 'bgFolkewoodRoad', F.bg_folke_road()), ('bgFolke', 'bgFolkewoodStreet', F.bg_folke_street()),
-                     ('bgFolkeFrozen', 'bgFolkewoodStreetFrozen', F.bg_folke_street(frozen=True))]:
+                     ('bgFolkeFrozen', 'bgFolkewoodStreetFrozen', F.bg_folke_street(frozen=True)),
+                     ('bgCult', 'bgFolkewoodCultHall', C.bg_cult_street()), ('bgSquare', 'bgFolkewoodSquare', C.bg_cult_square())]:
     single(var, name, g)
 # ---- text
 for var, name, g in [
@@ -245,6 +259,7 @@ for var, name, g in [
     ('txtDescend', 'textDescend', T.text_grid('A: Descend', 8, '5', font=T.SANS)),
     ('bnRedHand', 'bannerRedHand', banner('THE RED HAND', '2')),
     ('bnFolke', 'bannerFolkewood', banner('FOLKEWOOD', '9')),
+    ('bnTalisman', 'bannerTalisman', banner('CULT TALISMAN', '9', sub='It opens something in Folkewood')),
     ('txtEquipArmour', 'textEquipArmour', F.prompt_two_lines('A: Equip Indentured', "General's Armour")),
     ('bnRedFelled', 'bannerRedHandFelled', banner('RED HAND FELLED', '5', big=True)),
     ('bnHorn', 'bannerHorn', banner("THE RED HAND'S HORN", '5', sub='Loud enough to wake anyone')),

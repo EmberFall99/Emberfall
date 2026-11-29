@@ -94,15 +94,15 @@ let deadT = 0
 // ladders and ledges, one slot per ladder / ledge
 // ladUpTo: the area the top of the ladder leads up into (-1 = it just ends on a ledge);
 // coming back, you climb down through a hatch at the same x in that area
-let ladArea = [2, 4, 15, 18]
-let ladX = [120, 92, 120, 130]
-let ladTop = [96, 44, 86, 96]
-let ladUpTo = [3, -1, 16, 21]
+let ladArea = [2, 4, 15, 18, 31]
+let ladX = [120, 92, 120, 130, 130]
+let ladTop = [96, 44, 86, 96, 40]
+let ladUpTo = [3, -1, 16, 21, -1]
 // platforms you can stand on (one-way: you can jump up through them)
-let platArea = [4, 18, 19, 21, 22, 22, 23, 26, 26, 26]
-let platX1 = [96, 52, 110, 20, 40, 82, 116, 34, 70, 104]
-let platX2 = [140, 92, 150, 60, 68, 126, 156, 58, 94, 130]
-let platH = [44, 20, 20, 18, 0, 0, 20, 12, 24, 12]
+let platArea = [4, 18, 19, 21, 22, 22, 23, 26, 26, 26, 31]
+let platX1 = [96, 52, 110, 20, 40, 82, 116, 34, 70, 104, 20]
+let platX2 = [140, 92, 150, 60, 68, 126, 156, 58, 94, 130, 138]
+let platH = [44, 20, 20, 18, 0, 0, 20, 12, 24, 12, 40]
 // pits: gaps in the ground. Fall in and you die. (Kept in step with tools/art/pixrig5.py)
 let pitArea = [22, 25, 26, 27, 27]
 let pitX1 = [40, 88, 30, 48, 110]
@@ -110,14 +110,15 @@ let pitX2 = [126, 108, 136, 70, 128]
 // enemies: one slot in each list per enemy
 // slots 6-7: the corrupted bandits who ambush you inside the first house in Ashen Forde; 8-9: under the great tree;
 // 10-13: the Warren; 14-20: the abandoned camp; 21-27: the crypt (their skeletons get back up - eRevive);
-// 28: the Red Hand, on his throne (area 24); 29-35: the bandits in Folkewood's street (frozen by the dragon). (The hollow, by the bonfire, has no enemy - Charlie's call.)
-let eType = ["skel", "skel", "skel", "knight", "archer", "archer", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "thrower", "bandit", "thrower", "bandit", "thrower", "bandit", "bandit", "thrower", "skel", "skel", "skel", "skel", "skel", "skel", "skel", "redhand", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit"]
-let eArea = [1, 2, 2, 3, 3, 4, 10, 10, 15, 15, 17, 19, 19, 19, 21, 21, 22, 22, 23, 23, 23, 25, 25, 26, 26, 27, 27, 27, 24, 30, 30, 30, 30, 30, 30, 30]
-let eHome = [117, 55, 88, 70, 138, 126, 30, 142, 92, 146, 110, 60, 100, 130, 80, 40, 20, 146, 50, 96, 136, 60, 130, 82, 148, 30, 90, 146, 128, 62, 78, 94, 108, 122, 136, 150]
-let eH = [0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 20, 0, 18, 0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-let eMaxHP = [40, 40, 40, 70, 30, 30, 120, 120, 120, 120, 120, 120, 120, 70, 120, 70, 120, 70, 120, 120, 70, 40, 40, 40, 40, 40, 40, 40, 400, 120, 120, 120, 120, 120, 120, 120]
-let eSouls = [50, 50, 50, 120, 80, 80, 150, 150, 150, 150, 150, 150, 150, 120, 150, 120, 150, 120, 150, 150, 120, 50, 50, 50, 50, 50, 50, 50, 1500, 150, 150, 150, 150, 150, 150, 150]
-let eRevive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+// 28: the Red Hand, on his throne (area 24); 29-35: the bandits in Folkewood's street (frozen by the dragon);
+// 36-37: the dragon cult's ice casters on the hall roof (area 31); 38: the cult warrior in the street below. (The hollow, by the bonfire, has no enemy - Charlie's call.)
+let eType = ["skel", "skel", "skel", "knight", "archer", "archer", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "thrower", "bandit", "thrower", "bandit", "thrower", "bandit", "bandit", "thrower", "skel", "skel", "skel", "skel", "skel", "skel", "skel", "redhand", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "caster", "caster", "cultist"]
+let eArea = [1, 2, 2, 3, 3, 4, 10, 10, 15, 15, 17, 19, 19, 19, 21, 21, 22, 22, 23, 23, 23, 25, 25, 26, 26, 27, 27, 27, 24, 30, 30, 30, 30, 30, 30, 30, 31, 31, 31]
+let eHome = [117, 55, 88, 70, 138, 126, 30, 142, 92, 146, 110, 60, 100, 130, 80, 40, 20, 146, 50, 96, 136, 60, 130, 82, 148, 30, 90, 146, 128, 62, 78, 94, 108, 122, 136, 150, 52, 100, 84]
+let eH = [0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 20, 0, 18, 0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 0]
+let eMaxHP = [40, 40, 40, 70, 30, 30, 120, 120, 120, 120, 120, 120, 120, 70, 120, 70, 120, 70, 120, 120, 70, 40, 40, 40, 40, 40, 40, 40, 400, 120, 120, 120, 120, 120, 120, 120, 60, 60, 240]
+let eSouls = [50, 50, 50, 120, 80, 80, 150, 150, 150, 150, 150, 150, 150, 120, 150, 120, 150, 120, 150, 150, 120, 50, 50, 50, 50, 50, 50, 50, 1500, 150, 150, 150, 150, 150, 150, 150, 200, 200, 450]
+let eRevive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 let eAlive: number[] = []
 let eX: number[] = []
 let eHP: number[] = []
@@ -130,7 +131,7 @@ let eKb: number[] = []
 let eMin: number[] = []
 let eMax: number[] = []
 // how long each bandit waits before its next attack (re-rolled after every attack)
-let eWait = [0, 0, 0, 0, 0, 0, 30, 50, 40, 55, 30, 40, 55, 0, 50, 0, 55, 0, 50, 40, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 55, 30, 50, 45, 35, 60]
+let eWait = [0, 0, 0, 0, 0, 0, 30, 50, 40, 55, 30, 40, 55, 0, 50, 0, 55, 0, 50, 40, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 55, 30, 50, 45, 35, 60, 0, 0, 30]
 // thrown knives: one shared pool for the knife throwers, the Red Hand and the Rusted Dagger's ghost dagger.
 // knOwner: the enemy slot that threw it, -1 = the player's ghost dagger, -2 = free
 let KNIVES = 8
@@ -231,3 +232,43 @@ let hasFocus = false
 let hasBrewer = false
 let AMULET_PRICE = 1500
 let bossTune = music.stringPlayable("D4 D4 F4 D4 A4 G4 F4 E4 ", 260)
+// ---------------------------------------------------------------- Folkewood, part two (chunk 7)
+// area 31: the dragon cult's hall - casters on the roof lob ice balls, a warrior in the street below.
+// area 32: the frozen square - a bonfire, your friend, and the sealed door to the cult's master.
+// (kept in step with tools/art/pixrig8.py)
+let TALISMAN_X = 28
+let SQUARE_FIRE_X = 40
+let FRIEND_FOLKE_X = 104
+let CULT_DOOR_X = 130
+let hasTalisman = false
+let friendFolkeDone = false
+// the Shadowed Men's cloak - never named in the game. Your cape turns black, ranged hits from
+// behind do nothing, and frost holds you half as long. Stays until another offer is made.
+let shadowCloak = false
+// frost: the cultists' hits build it up; at 100 you freeze solid for a moment
+let frost = 0
+let frostDelay = 0
+let frostIn = 0
+let frozenT = 0
+let FROST_STUN = 50
+// ranged hits (arrows, knives, ice balls) land here first, so the cloak can turn the ones from behind
+let rangedIn = 0
+let rangedDir = 0
+let rangedFrost = 0
+// the casters' ice balls: a small pool, flown by hand (they arc under gravity)
+let ICE = 6
+let ibOn: boolean[] = []
+let ibX: number[] = []
+let ibY: number[] = []
+let ibVx: number[] = []
+let ibVy: number[] = []
+let ibFloor: number[] = []
+let ibSpr: Sprite[] = []
+for (let ii = 0; ii <= ICE - 1; ii++) {
+    ibOn.push(false)
+    ibX.push(0)
+    ibY.push(0)
+    ibVx.push(0)
+    ibVy.push(0)
+    ibFloor.push(0)
+}

@@ -2,6 +2,12 @@
 let G1 = "Good heavens. Is that - a kindling? No, something else. Where did you get those embers? Surely you didn't slay the Warden? No matter. Let me out will you, old chap? I dread to think how long it's been."
 let G2 = "Much better. What a state it is around here. You know, for the longest time there was a horrible smell. Anyway, you wouldn't want to stay much longer around here. Come. We'll go together."
 let BANDIT1 = "You're late. I'd tell you how long I've been waiting here for you, but I can't remember. Did you find Glargon? Good. It's best we make our way there. My legs feel a little numb. We're not Kindlings, brother. We are destined for more. Our adventure finally begins. I will stick to the shadows. You brave the beaten path."
+// Folkewood, by the bonfire in the square (Charlie's words). The dagger lines only if you carry the Rusted Dagger.
+let BANDIT3_A = "I told you we were more than Kindlings."
+let BANDIT3_DAGGER = "That dagger was once used to slay my men. But it is rightfully ours."
+let BANDIT3_B = "The fingers of the red hand owe their success to the Shadowed Men, before they betrayed us. And we owe you an honorary membership."
+let BANDIT3_YES = "Take one of our cloaks. Our men are loyal, we watch each other's backs. What's left of us anyway. I'm going to keep pushing on, you rest here and I'll find you at the foot of the mountain. Glargon is waiting."
+let BANDIT3_NO = "No? Well, no matter. You're still one of us in spirit. But you might regret not taking it when we hike that mountain. It's very warm I'll have you know. I'll see you there, old friend. Glargon is waiting."
 let BANDIT2 = "You've got the farsight amulet I see. Amulets are rare. There's a woman selling them in the shop, but she's asleep on the job. No idea how to wake her. Down the road from here is another village, Folkewood. Crawling with my fallen brothers. I'm going to press on. See you there."
 let NOTE_TEXT = "Fancy a glass of wine? Find me at the top of that mountain. I owe you a drink at least, friend.\n- Glargon Jones"
 // split text into lines that fit the dialogue box ("\n" forces a new line)
@@ -124,6 +130,8 @@ function startScene(target: string) {
             banditScene()
         } else if (target == "friend") {
             banditTreeScene()
+        } else if (target == "friend2") {
+            banditSquareScene()
         } else if (target == "horn") {
             hornScene()
         } else if (target == "armour") {
@@ -207,6 +215,31 @@ function banditScene() {
     fadeIn(false)
 }
 // ...and in the treehouse: his news, then he's gone again
+function banditSquareScene() {
+    pDir = sign(FRIEND_FOLKE_X - px)
+    let speech = BANDIT3_A
+    if (hasDagger) {
+        speech = speech + " " + BANDIT3_DAGGER
+    }
+    say("???", speech + " " + BANDIT3_B)
+    if (choose("", "", "A: Accept|B: Do not accept")) {
+        // the cloak: yours until another offer is made. Never named.
+        shadowCloak = true
+        music.play(music.melodyPlayable(music.magicWand), music.PlaybackMode.InBackground)
+        knight.startEffect(effects.halo, 600)
+        pause(700)
+        say("???", BANDIT3_YES)
+    } else {
+        say("???", BANDIT3_NO)
+    }
+    fadeOut(false)
+    friendFolkeDone = true
+    pause(900)
+    saveGame()
+    gameState = "play"
+    waitRelease = true
+    fadeIn(false)
+}
 function banditTreeScene() {
     pDir = sign(FRIEND_TREE_X - px)
     say("???", BANDIT2)

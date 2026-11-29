@@ -59,8 +59,13 @@ function updateScenery() {
     // the lake: Glargon's note
     note.setFlag(SpriteFlag.Invisible, area != 7)
     // Ashen Forde: the uncorrupted bandit (church, then the treehouse) and the veiled merchant
-    friend.setFlag(SpriteFlag.Invisible, !(area == 12 && !(banditMet) || area == 16 && banditMet && !(banditGone)))
-    if (area == 12) {
+    friend.setFlag(SpriteFlag.Invisible, !(area == 12 && !(banditMet) || area == 16 && banditMet && !(banditGone) || friendInSquare()))
+    if (area == 32) {
+        if (gameState != "cutscene") {
+            friend.setImage(friendTalkL)
+        }
+        friend.x = FRIEND_FOLKE_X
+    } else if (area == 12) {
         if (gameState != "cutscene") {
             friend.setImage(friendLeanL)
         }
@@ -105,6 +110,8 @@ function updateScenery() {
             talkTarget = "bandit"
         } else if (area == 16 && banditMet && !(banditGone) && Math.abs(px - FRIEND_TREE_X) < 18) {
             talkTarget = "friend"
+        } else if (friendInSquare() && Math.abs(px - FRIEND_FOLKE_X) < 18) {
+            talkTarget = "friend2"
         }
     }
     talkPrompt.setFlag(SpriteFlag.Invisible, talkTarget == "")
@@ -142,6 +149,19 @@ function updateScenery() {
     } else if (talkTarget == "friend") {
         talkPrompt.setImage(txtTalk)
         talkPrompt.setPosition(FRIEND_TREE_X, GROUND - 32)
+    } else if (talkTarget == "friend2") {
+        talkPrompt.setImage(txtTalk)
+        talkPrompt.setPosition(FRIEND_FOLKE_X, GROUND - 32)
+    }
+    // the cult talisman, at the far end of the hall roof
+    talismanItem.setFlag(SpriteFlag.Invisible, !(area == 31 && !(hasTalisman)))
+    talismanItem.x = TALISMAN_X
+    talismanItem.bottom = GROUND - 40
+    if (area == 31 && !(hasTalisman) && Math.abs(px - TALISMAN_X) < 8 && py == 40 && gameState == "play") {
+        hasTalisman = true
+        music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)
+        showBanner(bnTalisman, 80)
+        saveGame()
     }
     // the key, the door and the dropped bow
     keyItem.setFlag(SpriteFlag.Invisible, !(area == 3 && !(hasKey)))
@@ -158,6 +178,13 @@ function updateScenery() {
         door.setImage(doorClosedImg)
     }
     lockedPrompt.setFlag(SpriteFlag.Invisible, true)
+    if (area == 32 && px > CULT_DOOR_X - 10 && gameState == "play") {
+        // sealed in ice: nothing gets through yet
+        lockedPrompt.setFlag(SpriteFlag.Invisible, false)
+        lockedPrompt.setPosition(CULT_DOOR_X + 16, 56)
+    } else {
+        lockedPrompt.setPosition(140, 68)
+    }
     if (area == 4 && !(doorOpen) && px > 136 && py < 10) {
         if (hasKey) {
             doorOpen = true
@@ -220,6 +247,10 @@ function updateScenery() {
         music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
     }
 }
+// your friend waits by the bonfire in the square - if you met him in the church
+function friendInSquare(): boolean {
+    return area == 32 && banditMet && !(friendFolkeDone)
+}
 function drawHud() {
     let h = hud.image
     h.fill(0)
@@ -237,6 +268,15 @@ function drawHud() {
     h.fillRect(1, 13, Math.round(42 * Math.min(1, souls / levelCost())), 1, 4)
     if (embered && Math.idiv(animT, 4) % 2 == 0) {
         h.fillRect(1, 13, 42, 1, 5)
+    }
+    // frost: only there while it's building (or you're frozen)
+    if (frost > 0 || pState == "frozen") {
+        h.fillRect(48, 12, 42, 3, 15)
+        if (pState == "frozen") {
+            h.fillRect(49, 13, 40, 1, 1)
+        } else {
+            h.fillRect(49, 13, Math.round(40 * frost / 100), 1, 9)
+        }
     }
     // Cordials
     for (let f = 0; f <= maxCordials - 1; f++) {

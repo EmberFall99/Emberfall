@@ -78,8 +78,14 @@ function armourScene() {
 // (tests set forceChoice: 1 = A, 2 = B - the test harness can't wait for a button)
 let forceChoice = 0
 function choose(name: string, text: string, options: string): boolean {
-    let lines = wrapText(text, 24)
-    lines.push(options)
+    let lines: string[] = []
+    if (text != "") {
+        lines = wrapText(text, 24)
+    }
+    // options: one line each, split on "|"
+    for (let o of options.split("|")) {
+        lines.push(o)
+    }
     dialogue.setFlag(SpriteFlag.Invisible, false)
     let total = 0
     for (let l of lines) {

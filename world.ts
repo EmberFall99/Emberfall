@@ -20,6 +20,8 @@ function respawn() {
     sprites.destroyAllSpritesOfKind(SpriteKind.PlayerArrow)
     sprites.destroyAllSpritesOfKind(SpriteKind.PowerArrow)
     dropAllKnives()
+    dropAllIce()
+    clearFrost()
     frozenDeath = false
     resetWorld()
     goToArea(spawnArea)
@@ -52,6 +54,7 @@ function goToArea(n: number) {
     sprites.destroyAllSpritesOfKind(SpriteKind.PowerArrow)
     sprites.destroyAllSpritesOfKind(SpriteKind.Smoulder)
     dropAllKnives()
+    dropAllIce()
     if (area == 0) {
         scene.setBackgroundImage(bgCell)
     } else if (area == 1) {
@@ -110,6 +113,10 @@ function goToArea(n: number) {
         scene.setBackgroundImage(bgFolkeFrozen)
     } else if (area == 30) {
         scene.setBackgroundImage(bgFolke)
+    } else if (area == 31) {
+        scene.setBackgroundImage(bgCult)
+    } else if (area == 32) {
+        scene.setBackgroundImage(bgSquare)
     } else if (area == 25) {
         scene.setBackgroundImage(bgCrypt1)
     } else if (area == 26) {
@@ -135,6 +142,8 @@ function goToArea(n: number) {
         fireX = 100
     } else if (area == 23) {
         fireX = CAMP_FIRE_X
+    } else if (area == 32) {
+        fireX = SQUARE_FIRE_X
     } else {
         fireX = 30
     }
@@ -215,9 +224,10 @@ function setupEnemy(i: number) {
     }
 }
 function hasBonfire(): boolean {
-    return area == 1 || area == 3 || area == 7 || area == 16 || area == 18 || area == 23
+    return area == 1 || area == 3 || area == 7 || area == 16 || area == 18 || area == 23 || area == 32
 }
 function rest() {
+    clearFrost()
     hp = maxHP
     cordials = maxCordials
     stamina = maxSta
@@ -256,7 +266,7 @@ function musicFor(): string {
         return "redhand"
     } else if (dragonT >= 0) {
         return "silence"
-    } else if ((area == 29 || area == 30) && dragonDone) {
+    } else if ((area == 29 || area == 30) && dragonDone || area == 31 || area == 32) {
         return "wind"
     } else if (gameState == "title" || area <= 5) {
         return "dark"

@@ -216,6 +216,8 @@ let amuletDesc = ["",
     "The wearer becomes immovable, unshakeable. They cannot be stunned, not even by a well placed parry.",
     "Focuses the wearer's spatial awareness, boosting their speed. Makes reading at night difficult.",
     "Spices the Cordial in your flask, increasing its efficacy and improving its flavour."]
+// placeholder - Charlie to write the real one
+let TALISMAN_DESC = "Horn and ice: the dragon cult's mark. It opens a door."
 let HORN_DESC = "A battle horn, taken from a mountain goat. It looks dusty inside."
 // (wrapText() lives in story.ts - the dialogue box uses it too)
 function printLines(t: string, y: number, col: number) {
@@ -249,11 +251,20 @@ function drawInfoPage() {
 function drawKeyItems() {
     let m = menuPanel.image
     m.print("< key items", 4, 4, 11)
+    let y = 18
     if (hasHorn) {
-        m.drawTransparentImage(hornImg, 6, 18)
-        m.print("THE RED HAND'S HORN", 22, 18, 1)
-        printLines(HORN_DESC, 34, 13)
-    } else {
+        m.drawTransparentImage(hornImg, 6, y)
+        m.print("THE RED HAND'S HORN", 22, y, 1)
+        printLines(HORN_DESC, y + 16, 13)
+        y += 46
+    }
+    if (hasTalisman) {
+        m.drawTransparentImage(talismanImg, 6, y)
+        m.print("CULT TALISMAN", 22, y, 1)
+        printLines(TALISMAN_DESC, y + 16, 13)
+        y += 46
+    }
+    if (y == 18) {
         m.print("Nothing yet.", 6, 18, 11)
     }
 }

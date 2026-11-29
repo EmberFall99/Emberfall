@@ -110,7 +110,7 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         // already reeling: stay that way
     } else if (eType[i] == "redhand") {
         // he takes it and keeps coming (his own rules - poise, rolls, parries - are in redHandHit)
-    } else if (heavy || eType[i] == "archer" || eType[i] == "thrower") {
+    } else if (heavy || eType[i] == "archer" || eType[i] == "thrower" || eType[i] == "caster") {
         eState[i] = "stagger"
         eFrame[i] = 0
     }
@@ -139,6 +139,10 @@ function enemyThink(i: number) {
         im = reelingThink(i)
     } else if (eType[i] == "thrower") {
         im = throwerThink(i, dist)
+    } else if (eType[i] == "caster") {
+        im = casterThink(i, dist)
+    } else if (eType[i] == "cultist") {
+        im = cultistThink(i, dist)
     } else if (eType[i] == "redhand") {
         im = redHandThink(i, dist)
     } else if (eType[i] == "archer") {
@@ -160,6 +164,12 @@ function enemyThink(i: number) {
         }
         if (eType[i] == "redhand") {
             im = rhDead
+        }
+        if (eType[i] == "caster") {
+            im = csDead
+        }
+        if (eType[i] == "cultist") {
+            im = cwDead
         }
         if (eFrame[i] == 18) {
             // once the body has crumbled, its embers rise out of the remains
@@ -319,10 +329,11 @@ function shootEnemyArrow(i: number) {
 }
 function updateProjectiles() {
     updateKnives()
+    updateIce()
     for (let ea of sprites.allOfKind(SpriteKind.EnemyArrow)) {
         if (Math.abs(ea.x - px) < 5 && Math.abs(ea.y - (GROUND - py - 9)) < 9) {
-            dmgIn += 14
-            dmgDir = sign(ea.vx)
+            rangedIn += 14
+            rangedDir = sign(ea.vx)
             ea.destroy()
         } else if (ea.y > GROUND) {
             ea.destroy()
@@ -380,6 +391,8 @@ function inParryWindow(i: number): boolean {
         return st == "windup" && f >= 15 || st == "strike" && f <= 3
     } else if (t == "redhand") {
         return st == "windup" && f >= 5 || st == "cut" && f <= 1 || st == "lungeUp" && f >= 8 || st == "lunge" && f <= 5 || st == "riposte" && f <= 5
+    } else if (t == "cultist") {
+        return st == "windup1" && f >= 8 || st == "strike1" && f <= 2 || st == "windup2" && f >= 5 || st == "strike2" && f <= 2
     } else if (t == "bandit") {
         return st == "windup" && f >= 4 || st == "lunge" && f <= 7 || st == "slashUp" && f >= 2 || st == "riposte" && f <= 6
     }
@@ -406,6 +419,10 @@ function hurtImg(i: number): Image {
         return thHurt
     } else if (eType[i] == "redhand") {
         return rhStun
+    } else if (eType[i] == "caster") {
+        return csHurt
+    } else if (eType[i] == "cultist") {
+        return cwHurt
     }
     return sHurt
 }
@@ -759,11 +776,11 @@ function updateKnives() {
             s.setImage(knifeImgs[Math.idiv(knT[k], 2) % 4])
             if (!(knHit[k]) && Math.abs(kx - px) < 6 && Math.abs(ky - (GROUND - py - 9)) < 9) {
                 knHit[k] = true
-                dmgIn += 22
+                rangedIn += 22
                 if (goingOut) {
-                    dmgDir = sign(knUx[k])
+                    rangedDir = sign(knUx[k])
                 } else {
-                    dmgDir = 0 - sign(knUx[k])
+                    rangedDir = 0 - sign(knUx[k])
                 }
             }
         } else {
@@ -793,12 +810,16 @@ function updateKnives() {
 function bodyW(i: number): number {
     if (eType[i] == "redhand") {
         return 10
+    } else if (eType[i] == "cultist") {
+        return 3
     }
     return 0
 }
 function bodyH(i: number): number {
     if (eType[i] == "redhand") {
         return 44
+    } else if (eType[i] == "cultist") {
+        return 28
     }
     return 20
 }

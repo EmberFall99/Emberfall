@@ -3,6 +3,21 @@ function takeDamage() {
     if (invuln > 0) {
         invuln += -1
     }
+    updateFrost()
+    if (rangedIn > 0) {
+        if (shadowCloak && rangedDir == pDir && pState != "dead") {
+            // the Shadowed Men watch your back: it glances off the cloak
+            music.play(music.melodyPlayable(music.footstep), music.PlaybackMode.InBackground)
+        } else {
+            if (dmgIn == 0) {
+                dmgDir = rangedDir
+            }
+            dmgIn += rangedIn
+            frostIn += rangedFrost
+        }
+        rangedIn = 0
+        rangedFrost = 0
+    }
     if (dmgIn > 0) {
         if (embered) {
             dmgIn = Math.round(dmgIn * 0.8)
@@ -10,14 +25,22 @@ function takeDamage() {
         // the first 12 ticks of a roll are invincible ("i-frames")
         // (and you can't be touched mid-riposte)
         if (!((pState == "roll" && pFrame < 13) || invuln > 0 || pState == "riposte" || pState == "iaiDash")) {
-            if (pState == "block" && dmgDir == 0 - pDir) {
+            if (pState == "frozen") {
+                // frozen solid: it all lands, and you can't even flinch
+                hp += 0 - dmgIn
+                invuln = 20
+                scene.cameraShake(2, 150)
+                music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
+            } else if (pState == "block" && dmgDir == 0 - pDir) {
                 // blocked by the shield: costs stamina instead of health
                 stamina += 0 - dmgIn * 1.3 * (1 - 0.05 * lvStr)
                 stamDelay = 25
                 invuln = 8
                 kb = dmgDir * 0.8
                 music.play(music.melodyPlayable(music.smallCrash), music.PlaybackMode.InBackground)
-                if (stamina <= 0) {
+                // the cold still seeps through the shield
+                addFrost(Math.idiv(frostIn, 2))
+                if (stamina <= 0 && !(isFrozen())) {
                     // guard broken!
                     stamina = 0
                     hp += 0 - Math.idiv(dmgIn, 2)
@@ -29,6 +52,7 @@ function takeDamage() {
                 // Stalwart: immovable. You take the hit but don't flinch or get knocked back
                 hp += 0 - dmgIn
                 invuln = 30
+                addFrost(frostIn)
                 scene.cameraShake(1, 100)
                 music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
             } else {
@@ -40,6 +64,7 @@ function takeDamage() {
                 music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
                 pState = "hurt"
                 pFrame = 0
+                addFrost(frostIn)
             }
             if (hp <= 0) {
                 hp = 0
@@ -48,6 +73,7 @@ function takeDamage() {
         }
         dmgIn = 0
     }
+    frostIn = 0
 }
 function canClimbUp(): number {
     for (let l = 0; l <= ladArea.length - 1; l++) {
@@ -491,6 +517,9 @@ function doAction() {
     if (pState == "riposte") {
         doRiposte()
     }
+    if (pState == "frozen" && pFrame >= frozenT) {
+        thawPlayer()
+    }
     if (pState == "offering") {
         doOffering()
     }
@@ -584,6 +613,10 @@ function physics() {
     }
     if (area == 21 && px < 10) {
         px = 10
+    }
+    // the square: the cult master's door is sealed with ice (the talisman opens it - next chunk)
+    if (area == 32 && px > CULT_DOOR_X - 2) {
+        px = CULT_DOOR_X - 2
     }
     if (px > 156) {
         if (walkingRight && area == 0) {
@@ -725,7 +758,7 @@ function animateKnight() {
         im = kClimb[Math.idiv(Math.round(py), 4) % 2]
     } else if (pState == "heal") {
         im = kDrink[loadout]
-    } else if (pState == "hurt" || pState == "parried") {
+    } else if (pState == "hurt" || pState == "parried" || pState == "frozen") {
         im = kHurt[loadout]
     } else if (pState == "riposte") {
         if (pFrame < 8) {
@@ -757,6 +790,12 @@ function animateKnight() {
     }
     if (armourOn) {
         im = armoured(im)
+    }
+    if (shadowCloak) {
+        im = cloaked(im)
+    }
+    if (pState == "frozen") {
+        im = frozenLook(im)
     }
     knight.setImage(faced(im, pDir))
     knight.x = px
@@ -894,6 +933,9 @@ function eastOf(a: number): number {
         return 29
     } else if (a == 29) {
         return 30
+    } else if (a == 30 && dragonDone || a == 31) {
+        // past the frozen bandits: the cult's hall, then the square
+        return a + 1
     }
     return -1
 }
@@ -904,8 +946,8 @@ function westOf(a: number): number {
         return a - 1
     } else if (a == 29) {
         return 20
-    } else if (a == 30) {
-        return 29
+    } else if (a == 30 || a == 31 || a == 32) {
+        return a - 1
     }
     return -1
 }
