@@ -111,14 +111,15 @@ let pitX2 = [126, 108, 136, 70, 128]
 // slots 6-7: the corrupted bandits who ambush you inside the first house in Ashen Forde; 8-9: under the great tree;
 // 10-13: the Warren; 14-20: the abandoned camp; 21-27: the crypt (their skeletons get back up - eRevive);
 // 28: the Red Hand, on his throne (area 24); 29-35: the bandits in Folkewood's street (frozen by the dragon);
-// 36-37: the dragon cult's ice casters on the hall roof (area 31); 38: the cult warrior in the street below. (The hollow, by the bonfire, has no enemy - Charlie's call.)
-let eType = ["skel", "skel", "skel", "knight", "archer", "archer", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "thrower", "bandit", "thrower", "bandit", "thrower", "bandit", "bandit", "thrower", "skel", "skel", "skel", "skel", "skel", "skel", "skel", "redhand", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "caster", "caster", "cultist"]
-let eArea = [1, 2, 2, 3, 3, 4, 10, 10, 15, 15, 17, 19, 19, 19, 21, 21, 22, 22, 23, 23, 23, 25, 25, 26, 26, 27, 27, 27, 24, 30, 30, 30, 30, 30, 30, 30, 31, 31, 31]
-let eHome = [117, 55, 88, 70, 138, 126, 30, 142, 92, 146, 110, 60, 100, 130, 80, 40, 20, 146, 50, 96, 136, 60, 130, 82, 148, 30, 90, 146, 128, 62, 78, 94, 108, 122, 136, 150, 52, 100, 84]
-let eH = [0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 20, 0, 18, 0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 0]
-let eMaxHP = [40, 40, 40, 70, 30, 30, 120, 120, 120, 120, 120, 120, 120, 70, 120, 70, 120, 70, 120, 120, 70, 40, 40, 40, 40, 40, 40, 40, 400, 120, 120, 120, 120, 120, 120, 120, 60, 60, 240]
-let eSouls = [50, 50, 50, 120, 80, 80, 150, 150, 150, 150, 150, 150, 150, 120, 150, 120, 150, 120, 150, 150, 120, 50, 50, 50, 50, 50, 50, 50, 1500, 150, 150, 150, 150, 150, 150, 150, 200, 200, 450]
-let eRevive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+// 36-37: the dragon cult's ice casters on the hall roof (area 31); 38: the cult warrior in the street below;
+// 39: The Sacrifice, at the altar of the Frost Dragon (area 34). (The hollow, by the bonfire, has no enemy - Charlie's call.)
+let eType = ["skel", "skel", "skel", "knight", "archer", "archer", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "thrower", "bandit", "thrower", "bandit", "thrower", "bandit", "bandit", "thrower", "skel", "skel", "skel", "skel", "skel", "skel", "skel", "redhand", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "caster", "caster", "cultist", "sacrifice"]
+let eArea = [1, 2, 2, 3, 3, 4, 10, 10, 15, 15, 17, 19, 19, 19, 21, 21, 22, 22, 23, 23, 23, 25, 25, 26, 26, 27, 27, 27, 24, 30, 30, 30, 30, 30, 30, 30, 31, 31, 31, 34]
+let eHome = [117, 55, 88, 70, 138, 126, 30, 142, 92, 146, 110, 60, 100, 130, 80, 40, 20, 146, 50, 96, 136, 60, 130, 82, 148, 30, 90, 146, 128, 62, 78, 94, 108, 122, 136, 150, 52, 100, 84, 112]
+let eH = [0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 20, 0, 18, 0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 0, 0]
+let eMaxHP = [40, 40, 40, 70, 30, 30, 120, 120, 120, 120, 120, 120, 120, 70, 120, 70, 120, 70, 120, 120, 70, 40, 40, 40, 40, 40, 40, 40, 400, 120, 120, 120, 120, 120, 120, 120, 60, 60, 240, 1000]
+let eSouls = [50, 50, 50, 120, 80, 80, 150, 150, 150, 150, 150, 150, 150, 120, 150, 120, 150, 120, 150, 150, 120, 50, 50, 50, 50, 50, 50, 50, 1500, 150, 150, 150, 150, 150, 150, 150, 200, 200, 450, 5000]
+let eRevive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 let eAlive: number[] = []
 let eX: number[] = []
 let eHP: number[] = []
@@ -131,7 +132,7 @@ let eKb: number[] = []
 let eMin: number[] = []
 let eMax: number[] = []
 // how long each bandit waits before its next attack (re-rolled after every attack)
-let eWait = [0, 0, 0, 0, 0, 0, 30, 50, 40, 55, 30, 40, 55, 0, 50, 0, 55, 0, 50, 40, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 55, 30, 50, 45, 35, 60, 0, 0, 30]
+let eWait = [0, 0, 0, 0, 0, 0, 30, 50, 40, 55, 30, 40, 55, 0, 50, 0, 55, 0, 50, 40, 0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 55, 30, 50, 45, 35, 60, 0, 0, 30, 0]
 // thrown knives: one shared pool for the knife throwers, the Red Hand and the Rusted Dagger's ghost dagger.
 // knOwner: the enemy slot that threw it, -1 = the player's ghost dagger, -2 = free
 let KNIVES = 8
@@ -278,3 +279,13 @@ for (let ii = 0; ii <= ICE - 1; ii++) {
 let HALL_DOOR_X = 71
 let HEARTH_X = 90
 let WOMAN_X = 106
+// area 34: the altar of the Frost Dragon - The Sacrifice (chunk 8, pixrig9.py). The talisman opens the square's door.
+let KNEEL_X = 112
+let SC = eType.indexOf("sacrifice")
+let cultDoorOpen = false
+let sacrificeDead = false
+let hasGlaive = false
+// an attack that freezes you outright if it lands (his cone 45 ticks, his breath 75)
+let freezeIn = 0
+// after you thaw you can't be frozen again straight away
+let frostImmune = 0

@@ -100,6 +100,12 @@ for (let ib2 = 0; ib2 <= ICE - 1; ib2++) {
     ibs.z = 6
     ibSpr.push(ibs)
 }
+// The Sacrifice's cone of ice / dragon's breath, and the Glaive where he falls
+let scBreath = sprites.create(coneImgs[0], SpriteKind.Scenery)
+scBreath.setFlag(SpriteFlag.Invisible, true)
+scBreath.z = 9
+let glaiveItem = sprites.create(glaiveImg, SpriteKind.Scenery)
+glaiveItem.setFlag(SpriteFlag.Invisible, true)
 let hearth = sprites.create(hearthImgs[0], SpriteKind.Scenery)
 hearth.setFlag(SpriteFlag.Invisible, true)
 let woman = sprites.create(womanImgs[0], SpriteKind.Scenery)

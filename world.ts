@@ -115,8 +115,12 @@ function goToArea(n: number) {
         scene.setBackgroundImage(bgFolke)
     } else if (area == 31) {
         scene.setBackgroundImage(bgCult)
+    } else if (area == 32 && cultDoorOpen) {
+        scene.setBackgroundImage(bgSquareOpen)
     } else if (area == 32) {
         scene.setBackgroundImage(bgSquare)
+    } else if (area == 34) {
+        scene.setBackgroundImage(bgAltar)
     } else if (area == 33) {
         scene.setBackgroundImage(bgHallInside)
     } else if (area == 25) {
@@ -211,6 +215,17 @@ function setupEnemy(i: number) {
                 eDir[i] = 1 - 2 * (i % 2)
             }
         }
+        if (eType[i] == "sacrifice") {
+            // back on his knees at the altar, as if you'd never come
+            eState[i] = "kneel"
+            eDir[i] = 1
+            scPhase = 1
+            scVolleyCD = 0
+            if (sacrificeDead) {
+                eAlive[i] = 0
+                eSprites[i].setFlag(SpriteFlag.Invisible, true)
+            }
+        }
         if (eType[i] == "redhand") {
             // back on his throne, Cordials refilled
             eState[i] = "throne"
@@ -266,6 +281,11 @@ function musicFor(): string {
         return "boss"
     } else if (redHandActive()) {
         return "redhand"
+    } else if (sacrificeActive()) {
+        return "sacrifice"
+    } else if (area == 34) {
+        // the altar hall: the wind, and nothing else
+        return "wind"
     } else if (dragonT >= 0) {
         return "silence"
     } else if (area == 33) {
@@ -313,6 +333,8 @@ function updateMusic() {
         music.play(songCrypt, music.PlaybackMode.LoopingInBackground)
     } else if (want == "redhand") {
         music.play(songRedHand, music.PlaybackMode.LoopingInBackground)
+    } else if (want == "sacrifice") {
+        music.play(songSacrifice, music.PlaybackMode.LoopingInBackground)
     }
 }
 
@@ -324,6 +346,10 @@ function setRoam(i: number) {
         // he's big: keep all of him on screen
         lo = 16
         hi = 148
+    } else if (eType[i] == "sacrifice") {
+        // from the doorway to the foot of the altar
+        lo = 18
+        hi = 128
     } else if (eH[i] > 0) {
         for (let q = 0; q <= platArea.length - 1; q++) {
             if (platArea[q] == eArea[i] && platH[q] == eH[i] && eHome[i] >= platX1[q] && eHome[i] <= platX2[q]) {
@@ -345,4 +371,21 @@ function setRoam(i: number) {
     }
     eMin[i] = lo
     eMax[i] = hi
+}
+// the square's door: the talisman breaks the ice
+function openCultDoor() {
+    cultDoorOpen = true
+    waitRelease = true
+    music.play(music.melodyPlayable(music.bigCrash), music.PlaybackMode.InBackground)
+    scene.cameraShake(3, 400)
+    scene.setBackgroundImage(bgSquareOpen)
+    for (let n = 0; n <= 9; n++) {
+        let sh = sprites.create(iceSparks[n % 2], SpriteKind.Smoulder)
+        sh.setPosition(CULT_DOOR_X + 16 + randint(-8, 8), GROUND - randint(4, 44))
+        sh.vx = randint(-50, 10)
+        sh.vy = randint(-40, 0)
+        sh.lifespan = randint(400, 800)
+        sh.z = 8
+    }
+    saveGame()
 }

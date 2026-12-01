@@ -26,6 +26,7 @@
         "dragon.ts",
         "armour.ts",
         "cult.ts",
+        "sacrifice.ts",
         "saving.ts",
         "main.ts",
         "README.md",

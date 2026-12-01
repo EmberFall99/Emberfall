@@ -53,6 +53,9 @@ function takeDamage() {
                 hp += 0 - dmgIn
                 invuln = 30
                 addFrost(frostIn)
+                if (freezeIn > 0) {
+                    freezeFor(freezeIn)
+                }
                 scene.cameraShake(1, 100)
                 music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
             } else {
@@ -65,6 +68,9 @@ function takeDamage() {
                 pState = "hurt"
                 pFrame = 0
                 addFrost(frostIn)
+                if (freezeIn > 0) {
+                    freezeFor(freezeIn)
+                }
             }
             if (hp <= 0) {
                 hp = 0
@@ -74,6 +80,7 @@ function takeDamage() {
         dmgIn = 0
     }
     frostIn = 0
+    freezeIn = 0
 }
 function canClimbUp(): number {
     for (let l = 0; l <= ladArea.length - 1; l++) {
@@ -97,6 +104,8 @@ function readInput() {
             enterBuilding()
         } else if (talkTarget == "descend") {
             descendToCrypt()
+        } else if (talkTarget == "cultdoor") {
+            openCultDoor()
         } else if (talkTarget == "lift") {
             liftTheBar()
         } else if (talkTarget == "trade") {
@@ -616,8 +625,8 @@ function physics() {
     if (area == 21 && px < 10) {
         px = 10
     }
-    // the square: the cult master's door is sealed with ice (the talisman opens it - next chunk)
-    if (area == 32 && px > CULT_DOOR_X - 2) {
+    // the square: the cult master's door is sealed with ice until the talisman opens it
+    if (area == 32 && !(cultDoorOpen) && px > CULT_DOOR_X - 2) {
         px = CULT_DOOR_X - 2
     }
     if (px > 156) {
@@ -688,6 +697,9 @@ function physics() {
             }
         } else if (walkingLeft && area == 24 && redHandActive()) {
             // no leaving once he's on his feet
+            px = 4
+        } else if (walkingLeft && area == 34 && sacrificeActive()) {
+            // the way out freezes shut behind you
             px = 4
         } else if (walkingLeft && area == 25) {
             // back up the stair into the hollow
@@ -952,6 +964,9 @@ function eastOf(a: number): number {
     } else if (a == 30 && dragonDone || a == 31) {
         // past the frozen bandits: the cult's hall, then the square
         return a + 1
+    } else if (a == 32 && cultDoorOpen) {
+        // through the broken door: the altar
+        return 34
     }
     return -1
 }
@@ -964,6 +979,8 @@ function westOf(a: number): number {
         return 20
     } else if (a == 30 || a == 31 || a == 32) {
         return a - 1
+    } else if (a == 34) {
+        return 32
     }
     return -1
 }

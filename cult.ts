@@ -211,6 +211,9 @@ function dropAllIce() {
 // it builds with every cultist hit that lands and drains away when they leave you be.
 // Full: you freeze solid (half as long under the Shadowed Men's cloak) and the cold bites.
 function updateFrost() {
+    if (frostImmune > 0) {
+        frostImmune += -1
+    }
     if (frostDelay > 0) {
         frostDelay += -1
     } else if (frost > 0) {
@@ -218,7 +221,7 @@ function updateFrost() {
     }
 }
 function addFrost(n: number) {
-    if (n <= 0) {
+    if (n <= 0 || frostImmune > 0 || pState == "frozen") {
         return
     }
     frost += n
@@ -228,24 +231,33 @@ function addFrost(n: number) {
     }
 }
 function freezePlayer() {
+    freezeFor(FROST_STUN)
+    // the frostbite bites
+    hp += -10
+}
+// frozen solid for t ticks (half that under the Shadowed Men's cloak)
+function freezeFor(t: number) {
+    if (frostImmune > 0 || hp <= 0) {
+        return
+    }
     frost = 0
     frostDelay = 0
     pState = "frozen"
     pFrame = 0
     atkActive = false
     kb = 0
-    frozenT = FROST_STUN
+    frozenT = t
     if (shadowCloak) {
-        frozenT = Math.idiv(FROST_STUN, 2)
+        frozenT = Math.idiv(t, 2)
     }
-    // the frostbite bites
-    hp += -10
     scene.cameraShake(2, 200)
     music.play(music.melodyPlayable(music.powerDown), music.PlaybackMode.InBackground)
 }
 function thawPlayer() {
     pState = "idle"
     pFrame = 0
+    // about a second before you can be frozen again
+    frostImmune = 30
     music.play(music.melodyPlayable(music.knock), music.PlaybackMode.InBackground)
     for (let n = 0; n <= 5; n++) {
         let sh = sprites.create(iceSparks[n % 2], SpriteKind.Smoulder)
@@ -260,6 +272,8 @@ function clearFrost() {
     frost = 0
     frostDelay = 0
     frostIn = 0
+    freezeIn = 0
+    frostImmune = 0
     rangedIn = 0
     rangedFrost = 0
     if (pState == "frozen") {

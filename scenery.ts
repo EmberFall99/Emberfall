@@ -85,6 +85,7 @@ function updateScenery() {
         merchant.setImage(merchantAsleepL)
     }
     updateRedHandScenery()
+    updateSacrificeScenery()
     updateArmourLook()
     talkTarget = ""
     if (gameState == "play" && isFree() && py == 0) {
@@ -116,6 +117,8 @@ function updateScenery() {
             talkTarget = "enter"
         } else if (area == 33 && Math.abs(px - WOMAN_X) < 26) {
             talkTarget = "woman"
+        } else if (area == 32 && hasTalisman && !(cultDoorOpen) && px > CULT_DOOR_X - 12) {
+            talkTarget = "cultdoor"
         }
     }
     talkPrompt.setFlag(SpriteFlag.Invisible, talkTarget == "")
@@ -128,6 +131,9 @@ function updateScenery() {
     } else if (talkTarget == "enter") {
         talkPrompt.setImage(txtEnter)
         talkPrompt.setPosition(area == 31 ? HALL_DOOR_X : DOOR_X, GROUND - 36)
+    } else if (talkTarget == "cultdoor") {
+        talkPrompt.setImage(txtOpen)
+        talkPrompt.setPosition(CULT_DOOR_X + 6, GROUND - 56)
     } else if (talkTarget == "woman") {
         talkPrompt.setImage(txtTalk)
         talkPrompt.setPosition(WOMAN_X, GROUND - 32)
@@ -204,7 +210,7 @@ function updateScenery() {
         door.setImage(doorClosedImg)
     }
     lockedPrompt.setFlag(SpriteFlag.Invisible, true)
-    if (area == 32 && px > CULT_DOOR_X - 10 && gameState == "play") {
+    if (area == 32 && !(hasTalisman) && px > CULT_DOOR_X - 10 && gameState == "play") {
         // sealed in ice: nothing gets through yet
         lockedPrompt.setFlag(SpriteFlag.Invisible, false)
         lockedPrompt.setPosition(CULT_DOOR_X + 16, 56)
@@ -332,12 +338,18 @@ function drawHud() {
     if (redHandActive()) {
         bb.fillRect(1, 1, Math.round(102 * Math.max(0, eHP[RH]) / eMaxHP[RH]), 3, 2)
         bossName.setImage(txtRedName)
+    } else if (sacrificeActive()) {
+        bb.fillRect(1, 1, Math.round(102 * Math.max(0, eHP[SC]) / eMaxHP[SC]), 3, 9)
+        // the phase marks
+        bb.fillRect(1 + Math.round(102 * SC_PHASE2 / SC_HP), 1, 1, 3, 15)
+        bb.fillRect(1 + Math.round(102 * SC_PHASE3 / SC_HP), 1, 1, 3, 15)
+        bossName.setImage(txtSacName)
     } else {
         bb.fillRect(1, 1, Math.round(102 * bossHP / 280), 3, 4)
         bossName.setImage(txtBossName)
     }
-    bossBar.setFlag(SpriteFlag.Invisible, !(bossActive || redHandActive()))
-    bossName.setFlag(SpriteFlag.Invisible, !(bossActive || redHandActive()))
+    bossBar.setFlag(SpriteFlag.Invisible, !(bossActive || redHandActive() || sacrificeActive()))
+    bossName.setFlag(SpriteFlag.Invisible, !(bossActive || redHandActive() || sacrificeActive()))
 }
 let FRIEND_CHURCH_X = 120
 let friendLeanL = faced(friendLeanImg, -1)

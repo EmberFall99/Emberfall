@@ -522,7 +522,7 @@ function inFolke(Gx) {
   C.get('goToArea(31)'); C.set('px', 150); C.set('py', 0); C.set('pState', 'idle'); C.run(12, ['right']);
   check('the frozen square: a bonfire and your friend', C.get('area') == 32 && C.get('hasBonfire()') && !C.get('friend').flags.inv && C.get('eArea').indexOf(32) < 0);
   C.set('px', 120); C.set('pState', 'idle'); C.run(20, ['right']);
-  check('the door to the cult\'s master is sealed with ice', C.get('px') <= C.get('CULT_DOOR_X') && !C.get('lockedPrompt').flags.inv);
+  check('the door to the cult\'s master is sealed with ice (the talisman will open it)', C.get('px') <= C.get('CULT_DOOR_X') && C.get('talkTarget') == 'cultdoor');
   // the warded room inside the hall: a woman by her fire
   {
     const H = load(JSON.parse(JSON.stringify(C.store)));
@@ -629,6 +629,85 @@ function inFolke(Gx) {
   check('...the first two levels cost double, the rest triple; it caps at 10', c1 == 1200 && c2 == 1800 && (A.set('lvAtt', 10), A.get('statMaxed(4)')) && !(A.set('lvAtt', 9), A.get('statMaxed(4)')));
   const sv = JSON.parse(JSON.stringify(G.store)); sv.ef_stats[4] = 6;
   check('...a save at Attunement 6 loads with 5 Cordials', load(sv).get('maxCordials') == 5);
+}
+
+// ---- chunk 8: The Sacrifice
+{
+  const B = load(JSON.parse(JSON.stringify(G.store)));
+  B.set('dragonDone', true); B.set('hasTalisman', true); B.set('gameState', 'play'); B.set('loadout', 0);
+  B.get('goToArea(32)'); B.keys.delete('A'); B.set('waitRelease', false); B.set('aHeld', 0);
+  B.set('px', B.get('CULT_DOOR_X') - 8); B.set('pState', 'idle'); B.run(3);
+  check('the talisman: "A: Open" at the sealed door', B.get('talkTarget') == 'cultdoor');
+  B.keys.add('A'); B.tick(); B.keys.delete('A'); B.run(3);
+  check('...the ice breaks; the door stays open', B.get('cultDoorOpen'));
+  B.set('pState', 'idle'); B.run(40, ['right']);
+  const sc = B.get('SC');
+  check('beyond it, the altar - and a priest kneeling before it', B.get('area') == 34 && B.get('eState')[sc] == 'kneel' && B.get('curMusic') == 'wind');
+  B.set('invuln', 1e9); B.set('px', 60); B.set('pState', 'idle'); B.run(2);
+  check('he rises: THE SACRIFICE', B.get('eState')[sc] == 'rise');
+  B.run(60);
+  check('...the fight is on: his music, his bar, no way out', B.get('sacrificeActive()') && B.get('curMusic') == 'sacrifice' && !B.get('bossBar').flags.inv);
+  B.set('px', 6); B.set('pState', 'idle'); B.run(6, ['left']);
+  check('...the way out is frozen shut', B.get('area') == 34);
+  // phase 1: cleave, cleave, thrust; and the cone
+  const seen = new Set();
+  for (let t = 0; t < 2400; t++) {
+    B.set('hp', 500); B.set('invuln', 1e9); B.set('pState', 'idle'); B.set('px', Math.max(10, B.get('eX')[sc] - 30)); B.set('frost', 0);
+    B.tick(); seen.add(B.get('eState')[sc]);
+  }
+  check('phase 1: two cleaves and a thrust, and a cone of ice', ['w1', 'c1', 'w2', 'c2', 'w3', 'th', 'coneUp', 'cone', 'rec'].every(x => seen.has(x)), [...seen].join(','));
+  // the cone freezes you for 1.5 seconds
+  B.set('invuln', 0); B.set('hp', 500); B.set('pState', 'idle'); B.set('frostImmune', 0);
+  B.get('eState[' + sc + '] = "cone"'); B.get('eFrame[' + sc + '] = 1'); B.set('scBreathHit', false); B.set('px', B.get('eX')[sc] + B.get('eDir')[sc] * 30); B.run(2);
+  check('...caught in the cone: frozen for 1.5 seconds', B.get('pState') == 'frozen' && B.get('frozenT') == 45);
+  B.run(46);
+  check('...then you thaw, and can\'t be frozen again straight away', B.get('pState') != 'frozen' && B.get('frostImmune') > 0);
+  // phase 2
+  B.set('invuln', 1e9); B.set('hp', 500); B.get('eHP[' + sc + '] = 590'); B.get('eState[' + sc + '] = "stalk"'); B.tick();
+  check('at 60%: the wings burst out', B.get('scPhase') == 2 && B.get('eState')[sc] == 'burst');
+  B.get('hitEnemy(' + sc + ', 50, false, ' + B.get('px') + ')');
+  check('...and he can\'t be hurt while he changes', B.get('eHP')[sc] == 600);
+  const seen2 = new Set();
+  for (let t = 0; t < 3000; t++) {
+    B.set('hp', 500); B.set('invuln', 1e9); B.set('pState', 'idle'); B.set('frost', 0); B.set('px', B.get('eX')[sc] < 80 ? B.get('eX')[sc] + 40 : B.get('eX')[sc] - 40);
+    B.tick(); seen2.add(B.get('eState')[sc]);
+  }
+  check('phase 2: the breath charge and the ice volleys', ['breathUp', 'breath', 'volley'].every(x => seen2.has(x)), [...seen2].join(','));
+  // the breath: locked in to the wall; in front of it you freeze for 2.5s
+  B.get('dropAllIce()'); B.get('eX[' + sc + '] = 40'); B.get('eDir[' + sc + '] = 1'); B.get('eState[' + sc + '] = "breath"'); B.get('eFrame[' + sc + '] = 0'); B.set('scBreathHit', false);
+  B.set('px', 100); B.set('invuln', 0); B.set('pState', 'idle'); B.set('frostImmune', 0);
+  let froze = -1; for (let t = 0; t < 80 && froze < 0; t++) { B.tick(); if (B.get('pState') == 'frozen') froze = B.get('frozenT'); }
+  check('...the breath catches you: frozen for 2.5 seconds', froze == 75);
+  for (let t = 0; t < 200 && B.get('eState')[sc] == 'breath'; t++) B.tick();
+  check('...and he walks on, locked in, all the way to the wall', B.get('eX')[sc] >= B.get('eMax')[sc] - 1);
+  // rolling through him gets you behind it
+  {
+    const R = load(JSON.parse(JSON.stringify(B.store)));
+    R.get('goToArea(34)'); R.set('gameState', 'play'); R.keys.delete('A'); R.set('waitRelease', false); R.set('scPhase', 2);
+    const ri = R.get('SC'); R.get('dropAllIce()');
+    R.get('eX[' + ri + '] = 30'); R.get('eDir[' + ri + '] = 1'); R.get('eState[' + ri + '] = "breath"'); R.get('eFrame[' + ri + '] = 0'); R.set('scBreathHit', false);
+    R.set('px', 110); R.set('pDir', -1); R.set('invuln', 0); R.set('pState', 'idle'); R.set('frostImmune', 0); R.set('hp', 500); R.set('stamina', 200);
+    for (let t = 0; t < 60 && (R.get('px') - R.get('eX')[ri]) > 46; t++) R.tick();
+    R.keys.add('B'); R.tick(); R.keys.delete('B');
+    let frz = false; for (let t = 0; t < 40; t++) { R.tick(); if (R.get('pState') == 'frozen') frz = true; }
+    check('...roll through him as he comes: you end up behind the breath, untouched', !frz && R.get('hp') == 500 && R.get('px') < R.get('eX')[ri], 'px ' + R.get('px').toFixed(0) + ' him ' + R.get('eX')[ri].toFixed(0));
+  }
+  // phase 3
+  B.get('dropAllIce()'); B.set('invuln', 1e9); B.set('pState', 'idle'); B.get('eState[' + sc + '] = "stalk"'); B.get('eHP[' + sc + '] = 240'); B.tick();
+  check('at 25%: the armour falls away', B.get('scPhase') == 3 && B.get('eState')[sc] == 'shed');
+  B.run(60);
+  check('...a pale man, and very fast', B.get('scSpeed()') > 1.5 && B.get('scWindup(0)') < 10);
+  B.get('eState[' + sc + '] = "c1"'); B.get('eFrame[' + sc + '] = 1'); B.get('eDir[' + sc + '] = 1'); B.set('px', B.get('eX')[sc] + 20); B.set('invuln', 0); B.set('hp', 500); B.set('pState', 'idle'); B.set('frost', 0); B.set('frostImmune', 0); B.run(2);
+  check('...every hit hits hard and packs on frost', B.get('hp') <= 452 && B.get('frost') >= 50, 'hp ' + B.get('hp') + ' frost ' + B.get('frost'));
+  // death, the Glaive
+  B.set('invuln', 1e9); B.get('eState[' + sc + '] = "stalk"'); B.get('hitEnemy(' + sc + ', 999, true, ' + B.get('px') + ')'); B.run(90);
+  check('he falls: SACRIFICE FELLED', B.get('sacrificeDead') && B.get('eAlive')[sc] == 0 && !B.get('glaiveItem').flags.inv);
+  B.set('px', B.get('glaiveItem').x - 6); B.set('pState', 'idle'); B.run(12, ['right']);
+  check('...the Dragon Tail Glaive is yours', B.get('hasGlaive'));
+  const K = load(JSON.parse(JSON.stringify(B.store)));
+  check('...all of it saved: door open, priest dead, Glaive', K.get('cultDoorOpen') && K.get('sacrificeDead') && K.get('hasGlaive'));
+  K.get('goToArea(34)');
+  check('...and he stays dead', K.get('eAlive')[K.get('SC')] == 0 && !K.get('sacrificeActive()'));
 }
 
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');

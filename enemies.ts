@@ -6,6 +6,9 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         return false
     }
     let s = eSprites[i]
+    if (eType[i] == "sacrifice" && !(sacrificeCanBeHit(i))) {
+        return false
+    }
     if (eType[i] == "redhand") {
         let r = redHandHit(i, heavy, fromX)
         if (r == 0) {
@@ -68,6 +71,12 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         return true
     }
     eHP[i] = eHP[i] - dmg
+    if (eType[i] == "sacrifice" && scPhase == 1) {
+        // he can't skip a phase: each one has to be fought
+        eHP[i] = Math.max(eHP[i], SC_PHASE2)
+    } else if (eType[i] == "sacrifice" && scPhase == 2) {
+        eHP[i] = Math.max(eHP[i], SC_PHASE3)
+    }
     music.play(music.melodyPlayable(music.zapped), music.PlaybackMode.InBackground)
     eKb[i] = sign(eX[i] - fromX)
     if (heavy) {
@@ -95,6 +104,9 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         if (eType[i] == "redhand") {
             redHandFalls(i)
         }
+        if (eType[i] == "sacrifice") {
+            sacrificeFalls(i)
+        }
         if (eType[i] == "bandit" && !(hasFarsight) && !(farsightDropped)) {
             // the first bandit you kill drops the Farsight Amulet
             farsightDropped = true
@@ -112,6 +124,8 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         }
     } else if (eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "stunned") {
         // already reeling: stay that way
+    } else if (eType[i] == "sacrifice") {
+        // he doesn't stagger - only a parry opens him up
     } else if (eType[i] == "redhand") {
         // he takes it and keeps coming (his own rules - poise, rolls, parries - are in redHandHit)
     } else if (heavy || eType[i] == "archer" || eType[i] == "thrower" || eType[i] == "caster") {
@@ -149,6 +163,8 @@ function enemyThink(i: number) {
         im = cultistThink(i, dist)
     } else if (eType[i] == "redhand") {
         im = redHandThink(i, dist)
+    } else if (eType[i] == "sacrifice") {
+        im = sacrificeThink(i, dist)
     } else if (eType[i] == "archer") {
         im = archerThink(i, dist)
     } else if (eType[i] == "bandit") {
@@ -169,6 +185,9 @@ function enemyThink(i: number) {
         if (eType[i] == "redhand") {
             im = rhDead
         }
+        if (eType[i] == "sacrifice") {
+            im = scDead
+        }
         if (eType[i] == "caster") {
             im = csDead
         }
@@ -179,7 +198,7 @@ function enemyThink(i: number) {
             // once the body has crumbled, its embers rise out of the remains
             spawnEmbers(eX[i], GROUND - eH[i] - 8, Math.min(10, Math.idiv(eSouls[i], 15)))
         }
-        if (eFrame[i] > 20 && !(eType[i] == "redhand" && eFrame[i] < 70)) {
+        if (eFrame[i] > 20 && !((eType[i] == "redhand" || eType[i] == "sacrifice") && eFrame[i] < 70)) {
             if (eRevive[i] == 1) {
                 // crypt skeletons don't stay down: the bones lie there, then pull themselves back together
                 eState[i] = "bones"
@@ -395,6 +414,10 @@ function inParryWindow(i: number): boolean {
         return st == "windup" && f >= 15 || st == "strike" && f <= 3
     } else if (t == "redhand") {
         return st == "windup" && f >= 5 || st == "cut" && f <= 1 || st == "lungeUp" && f >= 8 || st == "lunge" && f <= 5 || st == "riposte" && f <= 5
+    } else if (t == "sacrifice") {
+        // the tell before each swing, and its first frames (tighter in phase 3)
+        let late = scPhase == 3 ? 3 : 6
+        return (st == "w1" || st == "w2") && f >= scWindup(st == "w1" ? 0 : 1) - late || st == "w3" && f >= scWindup(2) - late || (st == "c1" || st == "c2" || st == "th") && f <= 2
     } else if (t == "cultist") {
         return st == "windup1" && f >= 8 || st == "strike1" && f <= 2 || st == "windup2" && f >= 5 || st == "strike2" && f <= 2
     } else if (t == "bandit") {
@@ -423,6 +446,8 @@ function hurtImg(i: number): Image {
         return thHurt
     } else if (eType[i] == "redhand") {
         return rhStun
+    } else if (eType[i] == "sacrifice") {
+        return scHurt[scPhase - 1]
     } else if (eType[i] == "caster") {
         return csHurt
     } else if (eType[i] == "cultist") {
@@ -434,7 +459,7 @@ function hurtImg(i: number): Image {
 function reelingThink(i: number): Image {
     if (eState[i] == "parried" && eFrame[i] > 55 || eState[i] == "stunned" && eFrame[i] > 45) {
         eFrame[i] = 0
-        if (eType[i] == "bandit" || eType[i] == "redhand") {
+        if (eType[i] == "bandit" || eType[i] == "redhand" || eType[i] == "sacrifice") {
             eState[i] = "stalk"
             eWait[i] = 20
         } else {
@@ -828,7 +853,7 @@ function updateKnives() {
 }
 // how wide / tall an enemy's body is, for hits (the Red Hand is twice your size)
 function bodyW(i: number): number {
-    if (eType[i] == "redhand") {
+    if (eType[i] == "redhand" || eType[i] == "sacrifice") {
         return 10
     } else if (eType[i] == "cultist") {
         return 3
@@ -836,7 +861,7 @@ function bodyW(i: number): number {
     return 0
 }
 function bodyH(i: number): number {
-    if (eType[i] == "redhand") {
+    if (eType[i] == "redhand" || eType[i] == "sacrifice") {
         return 44
     } else if (eType[i] == "cultist") {
         return 28

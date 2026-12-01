@@ -9,7 +9,7 @@ import json, os, sys, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'art'))
-import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, pixrig8 as C, textart as T
+import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, pixrig8 as C, pixrig9 as SAC, textart as T
 
 def grid(g): return g.p if hasattr(g, 'p') else g
 def fit(t, size, font, spacing, room=152):
@@ -158,6 +158,16 @@ anim('cwWalk', 'cultWarriorWalk', [CW['walk1'], CW['walk2']], 220)
 anim('iceballImgs', 'iceBall', C.iceball_frames(), 100)
 single('talismanImg', 'cultTalisman', C.talisman_pickup())
 anim('hearthImgs', 'wardedHearth', C.hearth_frames(), 120)
+# ---- chunk 8: The Sacrifice, his arena, the Glaive
+SF = SAC.forms()
+for key in ('idle1', 'idle2', 'walk1', 'walk2', 'windup1', 'cleave1', 'windup2', 'cleave2', 'windup3', 'thrust', 'hurt'):
+    array('sc' + key[0].upper() + key[1:], [('sacrifice%s%d' % (key.title(), fm), SF['f%d_%s' % (fm, key)]) for fm in (1, 2, 3)])
+for key in ('kneel', 'rise', 'coneUp', 'cone', 'breathUp', 'breath1', 'breath2', 'volley', 'burst', 'pant', 'shed', 'dead'):
+    single('sc' + key[0].upper() + key[1:], 'sacrifice' + key[0].upper() + key[1:], SF[key])
+anim('coneImgs', 'frostCone', SAC.cone_frames(), 80)
+anim('dragonBreathImgs', 'sacrificeBreath', SAC.breath_frames(), 80)
+single('shardImg', 'sacrificeShard', SAC.armour_shard())
+single('glaiveImg', 'glaivePickup', SAC.glaive_pickup())
 anim('womanImgs', 'wardedWoman', C.woman_frames(), 300)
 anim('breathImgs', 'coldBreath', C.breath_frames(), 200)
 # ---- the Indentured General's Armour
@@ -229,7 +239,8 @@ for var, name, g in [('bgField', 'bgFrostbittenField', Z.bg_battlefield()), ('bg
                      ('bgFolkeRoad', 'bgFolkewoodRoad', F.bg_folke_road()), ('bgFolke', 'bgFolkewoodStreet', F.bg_folke_street()),
                      ('bgFolkeFrozen', 'bgFolkewoodStreetFrozen', F.bg_folke_street(frozen=True)),
                      ('bgCult', 'bgFolkewoodCultHall', C.bg_cult_street()), ('bgSquare', 'bgFolkewoodSquare', C.bg_cult_square()),
-                     ('bgHallInside', 'bgFolkewoodWardedRoom', C.bg_hall_inside())]:
+                     ('bgHallInside', 'bgFolkewoodWardedRoom', C.bg_hall_inside()),
+                     ('bgAltar', 'bgFrostAltar', SAC.bg_altar()), ('bgSquareOpen', 'bgFolkewoodSquareOpen', SAC.bg_square_open())]:
     single(var, name, g)
 # ---- text
 for var, name, g in [
@@ -266,11 +277,16 @@ for var, name, g in [
     ('bnRedHand', 'bannerRedHand', banner('THE RED HAND', '2')),
     ('bnFolke', 'bannerFolkewood', banner('FOLKEWOOD', '9')),
     ('bnTalisman', 'bannerTalisman', banner('CULT TALISMAN', '9', sub='It opens something in Folkewood')),
+    ('bnSacrifice', 'bannerSacrifice', banner('THE SACRIFICE', '9')),
+    ('bnSacrificeDead', 'bannerSacrificeFelled', banner('SACRIFICE FELLED', '5')),
+    ('bnGlaive', 'bannerGlaive', banner('DRAGON TAIL GLAIVE', '9', sub='Hold A: a Cordial for a frozen slam')),
     ('txtEquipArmour', 'textEquipArmour', F.prompt_two_lines('A: Equip Indentured', "General's Armour")),
     ('bnRedFelled', 'bannerRedHandFelled', banner('RED HAND FELLED', '5', big=True)),
     ('bnHorn', 'bannerHorn', banner("THE RED HAND'S HORN", '5', sub='Loud enough to wake anyone')),
     ('bnDagger', 'bannerRustedDagger', banner('RUSTED DAGGER', '4', sub='Press MENU to equip it')),
     ('txtRedName', 'textRedHandName', T.text_grid('THE RED HAND', 8, '1', font=T.SANS, spacing=0)),
+    ('txtSacName', 'textSacrificeName', T.text_grid('THE SACRIFICE', 8, '9', font=T.SANS, spacing=0)),
+    ('txtOpen', 'textOpen', T.text_grid('A: Open', 8, '5', font=T.SANS)),
     ('txtLift', 'textLiftTheBar', T.text_grid('A: Lift the bar', 8, '5', font=T.SANS)),
     ('txtHorn', 'textBlowHorn', T.text_grid('A: Blow the horn', 8, '5', font=T.SANS)),
     ('txtTrade', 'textTrade', T.text_grid('A: Trade', 8, '5', font=T.SANS)),
