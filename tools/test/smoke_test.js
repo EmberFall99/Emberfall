@@ -83,7 +83,7 @@ check('d6 = 3-6: hits land; the bandit dies for 150 souls', G.get('eAlive')[6] =
 check('the first bandit killed drops the Farsight Amulet', G.get('farsightDropped') && G.get('farsightArea') == 10);
 G.set('pState', 'idle'); G.set('px', G.get('farsightItem').x); G.run(3);
 check('picking up the Farsight Amulet', G.get('hasFarsight'));
-G.set('pState', 'idle'); G.press('menu'); for (let k = 0; k < 5; k++) G.press('down'); G.press('A'); G.press('B'); G.run(2);
+G.set('pState', 'idle'); G.press('menu'); for (let k = 0; k < G.get('itemNames').length; k++) G.press('down'); G.press('A'); G.press('B'); G.run(2);
 check('equipping it in the amulet slot', G.get('amulet') == 1 && G.get('loadout') == 0);
 // parry: strike as the second bandit is about to lunge
 G.set('forceRoll', 6); G.set('pState', 'idle'); G.set('pDir', 1); G.set('stamina', 100); G.set('invuln', 0); G.set('hp', 100);
@@ -586,7 +586,7 @@ function inFolke(Gx) {
   check('...bows scale a little less than blades', B.get('rangedMul()') < B.get('katanaMul()'));
   B.set('totalLv', 10); const c10 = B.get('levelCost()'); B.set('totalLv', 40); const c40 = B.get('levelCost()');
   check('levels get much dearer past 20 in total', c10 == 600 && c40 == 100 + 2000 + 1600);
-  check('weapon requirements: S&S Str 3, Bow Dex 3, Katana Dex 5, Rusted Dagger Dex 8', B.get('itemReq').join() == '0,3,3,5,8' && B.get('itemStat').join() == '2,2,3,3,3');
+  check('weapon requirements: S&S Str 3, Bow Dex 3, Katana Dex 5, Rusted Dagger Dex 8', B.get('itemReq').join() == '0,3,3,5,8,10' && B.get('itemStat').join() == '2,2,3,3,3,2');
   // an old save with a weapon you no longer meet the requirement for falls back to the sword
   const sv = JSON.parse(JSON.stringify(G.store)); sv.ef_stats[3] = 0; sv.ef_stats[8] = 3;
   check('...a save holding a weapon you can\'t wield yet loads with the sword', load(sv).get('loadout') == 0);
@@ -708,6 +708,44 @@ function inFolke(Gx) {
   check('...all of it saved: door open, priest dead, Glaive', K.get('cultDoorOpen') && K.get('sacrificeDead') && K.get('hasGlaive'));
   K.get('goToArea(34)');
   check('...and he stays dead', K.get('eAlive')[K.get('SC')] == 0 && !K.get('sacrificeActive()'));
+}
+
+// ---- the Dragon Tail Glaive
+{
+  const W = load(JSON.parse(JSON.stringify(G.store)));
+  W.set('hasGlaive', true); W.set('lvStr', 9); W.set('gameState', 'play');
+  check('the Glaive needs 10 Strength', !W.get('canWield(5)') && (W.set('lvStr', 10), W.get('canWield(5)')));
+  W.set('loadout', 5); W.set('lvAtt', 0); const m0 = W.get('weaponMul()'); W.set('lvAtt', 5); const m5 = W.get('weaponMul()');
+  check('...it scales with Strength and Attunement', m5 > m0 && W.get('itemScales')[5] == 'STR + ATT');
+  // the combo against a bandit: cleave, cleave, thrust
+  W.get('goToArea(15)'); W.set('invuln', 1e9); W.set('forceRoll', 6); W.set('px', 40); W.set('pDir', 1); W.set('pState', 'idle'); W.set('stamina', 200);
+  W.get('eAlive[9] = 0'); W.get('eX[8] = 56'); W.get('eState[8] = "stalk"'); W.get('eHP[8] = 999'); W.get('eFrame[8] = -999');
+  W.keys.delete('A'); W.set('waitRelease', false);
+  const tapA = () => { W.keys.add('A'); W.tick(); W.keys.delete('A'); W.tick(); };
+  const combos = new Set();
+  tapA(); for (let t = 0; t < 70; t++) { combos.add(W.get('combo') + ':' + W.get('pState')); if (t % 10 == 5) tapA(); else W.tick(); }
+  check('tap A: two cleaves and a thrust', ['1:light', '2:light', '3:light'].every(c => combos.has(c)) && W.get('eHP')[8] < 999);
+  // the slam: costs a Cordial, freezes what it hits, a kill gives it back
+  W.set('amulet', 0); W.set('pState', 'idle'); W.set('cordials', 3); W.set('stamina', 200); W.get('eFrame[8] = -999'); W.get('eX[8] = 60'); W.get('eHP[8] = 999'); W.get('eState[8] = "stalk"'); W.set('px', 40);
+  W.keys.add('A'); W.run(12); W.keys.delete('A'); W.run(30);
+  check('hold A: the slam spends a Cordial and freezes what it hits', W.get('cordials') == 2 && W.get('eState')[8] == 'iced', W.get('eState')[8]);
+  W.run(100);
+  check('...for three seconds', W.get('eState')[8] != 'iced');
+  W.set('pState', 'idle'); W.set('cordials', 2); W.get('eHP[8] = 5'); W.get('eState[8] = "stalk"'); W.get('eFrame[8] = -999'); W.get('eX[8] = 60'); W.set('px', 40); W.set('stamina', 200);
+  W.keys.add('A'); W.run(12); W.keys.delete('A'); W.run(30);
+  check('...a kill with the slam gives the Cordial back', W.get('cordials') == 2 && W.get('eState')[8] != 'stalk');
+  W.set('pState', 'idle'); W.set('cordials', 2); W.set('stamina', 200);
+  W.keys.add('A'); W.run(12); W.keys.delete('A'); W.run(2); W.keys.add('B'); W.tick(); W.keys.delete('B'); W.run(30);
+  check('...roll during the wind-up to cancel it: no Cordial spent', W.get('cordials') == 2);
+  W.set('pState', 'idle'); W.set('cordials', 0); W.set('stamina', 200);
+  W.keys.add('A'); W.run(12); W.keys.delete('A'); W.run(10);
+  check('...no Cordials, no slam', W.get('pState') != 'heavy');
+  // crypt skeletons it kills stay dead
+  W.set('pState', 'idle'); W.get('goToArea(27)'); const sk = W.get('eRevive').indexOf(1); W.get('goToArea(' + W.get('eArea')[sk] + ')');
+  W.set('px', W.get('eX')[sk] - 14); W.set('pDir', 1); W.get('eHP[' + sk + '] = 1'); W.set('stamina', 200); W.set('waitRelease', false);
+  W.get('hitEnemy(' + sk + ', 50, false, ' + W.get('px') + ')'); W.run(200);
+  check('a crypt skeleton cut down by the Glaive stays dead', W.get('eAlive')[sk] == 0);
+  W.set('forceRoll', 0);
 }
 
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');

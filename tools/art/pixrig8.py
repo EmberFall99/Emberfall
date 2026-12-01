@@ -193,7 +193,7 @@ def dash_frame(weapon):
     if weapon == 'katana':
         return Q.knight('katana', sheathed=True, **kw)
     return Q.knight(weapon, **kw)
-DASH_WEAPONS = ('sword', 'shield', 'bow', 'katana', 'dagger')
+DASH_WEAPONS = ('sword', 'shield', 'bow', 'katana', 'dagger', 'glaive')
 
 # ---------------------------------------------------------------- inside the cult hall: the warded room (area 33)
 HALL_DOOR_X = 71            # the hall's doorway in the street (area 31)

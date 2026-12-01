@@ -2,21 +2,25 @@
 // pushScene() freezes the whole game; popScene() brings it back exactly as it was.
 // Weapons are a scrolling list (3 rows show at a time); the amulet slot sits underneath.
 // To add a weapon: add it to itemNames/itemTap/itemHold/itemHint/itemIcon and to owns().
-let itemNames = ["SWORD", "SWORD & SHIELD", "BOW", "KATANA", "RUSTED DAGGER"]
-let itemTap = ["Tap A: 3-hit combo", "Tap A: 3-hit combo", "Tap A: shoot", "Tap A: quick cuts", "Tap A: nimble stabs"]
-let itemHold = ["Hold A: heavy attack", "Hold A: raise shield", "Hold A: power shot", "Hold A: sheathed dash", "Hold A: leaping stab"]
-let itemHint = ["", "Defeat the knight in the woods.", "Defeat an archer to claim it.", "It lies at the bottom of the crypt.", "Carried by the Red Hand."]
+let itemNames = ["SWORD", "SWORD & SHIELD", "BOW", "KATANA", "RUSTED DAGGER", "DRAGON TAIL GLAIVE"]
+let itemTap = ["Tap A: 3-hit combo", "Tap A: 3-hit combo", "Tap A: shoot", "Tap A: quick cuts", "Tap A: nimble stabs", "Tap A: cleaves, thrust"]
+let itemHold = ["Hold A: heavy attack", "Hold A: raise shield", "Hold A: power shot", "Hold A: sheathed dash", "Hold A: leaping stab", "Hold A: Cordial slam"]
+let itemHint = ["", "Defeat the knight in the woods.", "Defeat an archer to claim it.", "It lies at the bottom of the crypt.", "Carried by the Red Hand.", "The Sacrifice wields it."]
 // which picture in `icons` each weapon uses
-let itemIcon = [0, 1, 2, 5, 6]
+let itemIcon = [0, 1, 2, 5, 6, 10]
 // Charlie's item descriptions (press right in the menu to read them)
 let itemDesc = ["A knight's sword. Well made from fine steel.",
     "The shield bears the crest of the Ninth Order.",
     "A wooden yeoman's bow.",
     "Shimmers with the glow of meteorite steel. As sharp as the day it was forged.",
-    "Once a fine dagger, embellished with engravings. The pommel still bears the symbol of the Shadowed Men."]
+    "Once a fine dagger, embellished with engravings. The pommel still bears the symbol of the Shadowed Men.",
+    // placeholder - Charlie to write the real one
+    "Its blade is the tip of a frost dragon's tail. Cold to the touch, it hums with old magic."]
 // which stat each weapon scales with (2 Strength, 3 Dexterity) and the level it needs to be wielded
-let itemStat = [2, 2, 3, 3, 3]
-let itemReq = [0, 3, 3, 5, 8]
+let itemStat = [2, 2, 3, 3, 3, 2]
+let itemReq = [0, 3, 3, 5, 8, 10]
+// what each one scales with, for the info page
+let itemScales = ["STR", "STR", "DEX", "DEX", "DEX", "STR + ATT"]
 let statShort = ["STA", "CON", "STR", "DEX", "ATT"]
 function canWield(item: number): boolean {
     return statLevel(itemStat[item]) >= itemReq[item]
@@ -26,7 +30,7 @@ let menuTop = 0
 let menuPage = 0
 let WEAPON_ROWS = 3
 function owns(item: number): boolean {
-    return item == 0 || item == 1 && hasShield || item == 2 && hasBow || item == 3 && hasKatana || item == 4 && hasDagger
+    return item == 0 || item == 1 && hasShield || item == 2 && hasBow || item == 3 && hasKatana || item == 4 && hasDagger || item == 5 && hasGlaive
 }
 function openMenu() {
     if (gameState != "play" || !(isFree())) {
@@ -180,7 +184,7 @@ function drawMenu() {
         }
     } else if (owns(menuSel) && !(canWield(menuSel))) {
         m.print("Needs " + itemReq[menuSel] + " " + statNames[itemStat[menuSel]], 6, 88, 2)
-        m.print("Scales with " + statNames[itemStat[menuSel]], 6, 98, 13)
+        m.print("Scales: " + itemScales[menuSel], 6, 98, 13)
     } else if (owns(menuSel)) {
         m.print(itemTap[menuSel], 6, 88, 13)
         m.print(itemHold[menuSel], 6, 98, 13)
@@ -252,9 +256,9 @@ function drawInfoPage() {
             printLines(itemDesc[menuSel], 34, 13)
             // what it scales with, and what it needs (red if you don't have it yet)
             m.fillRect(6, 84, 128, 1, 12)
-            m.print("Scales " + statShort[itemStat[menuSel]], 6, 90, 13)
+            m.print("Scales " + itemScales[menuSel], 6, 88, 13)
             if (itemReq[menuSel] > 0) {
-                m.print("Needs " + statShort[itemStat[menuSel]] + " " + itemReq[menuSel], 72, 90, canWield(menuSel) ? 7 : 2)
+                m.print("Needs " + statShort[itemStat[menuSel]] + " " + itemReq[menuSel], 6, 98, canWield(menuSel) ? 7 : 2)
             }
         } else {
             m.drawTransparentImage(icons[3], 6, 16)

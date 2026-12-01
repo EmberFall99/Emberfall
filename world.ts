@@ -199,6 +199,7 @@ function setupEnemy(i: number) {
         eDir[i] = -1
         eLast[i] = atkID
         eKb[i] = 0
+        glaiveSlain[i] = false
         eSprites[i].setFlag(SpriteFlag.Invisible, false)
         setRoam(i)
         if (eType[i] == "bandit" && eArea[i] == 10) {

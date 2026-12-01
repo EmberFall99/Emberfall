@@ -27,6 +27,7 @@
         "armour.ts",
         "cult.ts",
         "sacrifice.ts",
+        "glaive.ts",
         "saving.ts",
         "main.ts",
         "README.md",

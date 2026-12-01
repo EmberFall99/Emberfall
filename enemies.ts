@@ -19,7 +19,7 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
     }
     // corrupted bandits: any heavy (sword heavy, power shot) stuns them outright.
     // Anything else that would land rolls a d6: 1 = it parries you, 2 = it dodges, 3-6 = the hit lands.
-    let banditDown = eState[i] == "stunned" || eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "dodge" || eState[i] == "dodgeIn"
+    let banditDown = eState[i] == "stunned" || eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "dodge" || eState[i] == "dodgeIn" || eState[i] == "iced"
     if (eType[i] == "bandit" && (eState[i] == "dodge" || eState[i] == "dodgeIn")) {
         return false
     }
@@ -82,10 +82,21 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
     if (heavy) {
         eKb[i] = eKb[i] * 2.2
     }
+    let bySlam = atkActive && atkID == slamID && fromX == px
     if (eHP[i] <= 0) {
         eState[i] = "dying"
         eFrame[i] = 0
         souls += eSouls[i]
+        if (loadout == 5 && fromX == px) {
+            // cut down by the Glaive's magic: the dead stay dead
+            glaiveSlain[i] = true
+        }
+        if (bySlam && !(slamRefunded)) {
+            // a kill with the slam gives its Cordial back (once per slam)
+            slamRefunded = true
+            cordials = Math.min(maxCordials, cordials + 1)
+            music.play(music.melodyPlayable(music.magicWand), music.PlaybackMode.InBackground)
+        }
         s.startEffect(effects.disintegrate, 500)
         if (eType[i] == "knight" && !(hasShield) && !(shieldDropped)) {
             // the skeleton knight drops its shield
@@ -114,6 +125,12 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
             farsightItem.bottom = GROUND - eH[i]
             farsightArea = area
         }
+    } else if (bySlam && eType[i] != "redhand" && eType[i] != "sacrifice") {
+        // the slam: frozen where it stands
+        eState[i] = "iced"
+        eFrame[i] = 0
+    } else if (eState[i] == "iced") {
+        // stays frozen
     } else if (eType[i] == "bandit") {
         if (heavy) {
             eState[i] = "stunned"
@@ -155,6 +172,16 @@ function enemyThink(i: number) {
         im = boneThink(i)
     } else if (eState[i] == "parried" || eState[i] == "riposted" || eState[i] == "stunned") {
         im = reelingThink(i)
+    } else if (eState[i] == "iced") {
+        // frozen by the Glaive's slam: helpless for three seconds
+        im = icedLook(hurtImg(i))
+        if (eFrame[i] > 90) {
+            eState[i] = "idle"
+            eFrame[i] = 0
+            if (eType[i] == "bandit") {
+                eState[i] = "stalk"
+            }
+        }
     } else if (eType[i] == "thrower") {
         im = throwerThink(i, dist)
     } else if (eType[i] == "caster") {
@@ -199,7 +226,7 @@ function enemyThink(i: number) {
             spawnEmbers(eX[i], GROUND - eH[i] - 8, Math.min(10, Math.idiv(eSouls[i], 15)))
         }
         if (eFrame[i] > 20 && !((eType[i] == "redhand" || eType[i] == "sacrifice") && eFrame[i] < 70)) {
-            if (eRevive[i] == 1) {
+            if (eRevive[i] == 1 && !(glaiveSlain[i])) {
                 // crypt skeletons don't stay down: the bones lie there, then pull themselves back together
                 eState[i] = "bones"
                 eFrame[i] = 0

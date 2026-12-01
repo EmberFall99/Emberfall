@@ -35,8 +35,8 @@ def banner(t, col, big=False, sub=None):
     return g
 
 BR = [R.boss_frames(r) for r in (0, 1, 2)]
-LO = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames()]
-LN = ['Sword', 'Shield', 'Bow', 'Katana', 'Dagger']
+LO = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames(), SAC.glaive_frames()]
+LN = ['Sword', 'Shield', 'Bow', 'Katana', 'Dagger', 'Glaive']
 KN, AR, S = Q.knight_skel_frames(), Q.archer_frames(), R.skel_frames()
 KF = R.knight_frames()
 fl, dg = Q.arrow_imgs(); pfl, _ = Q.arrow_imgs('4', '5')
@@ -66,13 +66,13 @@ def anim(var, name, frames, interval=100):
 # ---- player
 for key, base in [('idle1', 'knightIdle'), ('idle2', 'knightBreathe'), ('jump', 'knightJump'), ('drink', 'knightDrink'), ('hurt', 'knightHurt')]:
     var = {'idle1': 'kIdle1', 'idle2': 'kIdle2', 'jump': 'kJump', 'drink': 'kDrink', 'hurt': 'kHurt'}[key]
-    array(var, [(base + LN[i], LO[i][key]) for i in range(5)])
-for i in range(5):
+    array(var, [(base + LN[i], LO[i][key]) for i in range(6)])
+for i in range(6):
     animations['knightWalk' + LN[i]] = ([grid(LO[i][f'walk{n}']) for n in range(1, 5)], 150)
-code_array['kWalk'] = 'assets.animation`knightWalkSword`.concat(assets.animation`knightWalkShield`).concat(assets.animation`knightWalkBow`).concat(assets.animation`knightWalkKatana`).concat(assets.animation`knightWalkDagger`)'
+code_array['kWalk'] = 'assets.animation`knightWalkSword`.concat(assets.animation`knightWalkShield`).concat(assets.animation`knightWalkBow`).concat(assets.animation`knightWalkKatana`).concat(assets.animation`knightWalkDagger`).concat(assets.animation`knightWalkGlaive`)'
 for key, var, base in [('windup', 'kWindup', 'knightWindup'), ('slash', 'kSlash', 'knightSlash'), ('windup2', 'kWindup2', 'knightBackswingWindup'),
                        ('slash2', 'kSlash2', 'knightBackswing'), ('windup3', 'kWindup3', 'knightThrustWindup'), ('thrust', 'kThrust', 'knightThrust')]:
-    array(var, [(base + LN[i], LO[i][key]) for i in range(2)] + [(base + 'Sword', LO[0][key]), (base + 'Katana', LO[3][key]), (base + 'Dagger', LO[4][key])])
+    array(var, [(base + LN[i], LO[i][key]) for i in range(2)] + [(base + 'Sword', LO[0][key]), (base + 'Katana', LO[3][key]), (base + 'Dagger', LO[4][key]), (base + 'Glaive', LO[5][key])])
 single('kHeavyUp', 'knightHeavyWindup', LO[0]['heavyup'])
 single('kHeavySlash', 'knightHeavy', LO[0]['heavy'])
 single('kBlock', 'knightBlock', LO[1]['block'])
@@ -178,28 +178,31 @@ array('kOffer', [('knightOffering' + LN[i], f) for i, f in enumerate(F.offering_
 array('kDash', [('knightDash' + w.title(), C.dash_frame(w)) for w in C.DASH_WEAPONS])
 Q.SAMURAI = True
 array('ksDash', [('samuraiDash' + w.title(), C.dash_frame(w)) for w in C.DASH_WEAPONS])
-LOS = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames()]
+LOS = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames(), SAC.glaive_frames()]
 SOFFER = F.offering_frames()
 Q.SAMURAI = False
 for key, var in [('idle1', 'ksIdle1'), ('idle2', 'ksIdle2'), ('jump', 'ksJump'), ('drink', 'ksDrink'), ('hurt', 'ksHurt')]:
-    array(var, [('samurai' + key.capitalize() + LN[i], LOS[i][key]) for i in range(5)])
-for i in range(5):
+    array(var, [('samurai' + key.capitalize() + LN[i], LOS[i][key]) for i in range(6)])
+for i in range(6):
     animations['samuraiWalk' + LN[i]] = ([grid(LOS[i][f'walk{n}']) for n in range(1, 5)], 150)
-code_array['ksWalk'] = 'assets.animation`samuraiWalkSword`' + ''.join('.concat(assets.animation`samuraiWalk%s`)' % LN[i] for i in range(1, 5))
+code_array['ksWalk'] = 'assets.animation`samuraiWalkSword`' + ''.join('.concat(assets.animation`samuraiWalk%s`)' % LN[i] for i in range(1, 6))
 for key, var in [('windup', 'ksWindup'), ('slash', 'ksSlash'), ('windup2', 'ksWindup2'), ('slash2', 'ksSlash2'), ('windup3', 'ksWindup3'), ('thrust', 'ksThrust')]:
     nm = 'samurai' + key.capitalize()
-    array(var, [(nm + LN[i], LOS[i][key]) for i in range(2)] + [(nm + 'Sword', LOS[0][key]), (nm + 'Katana', LOS[3][key]), (nm + 'Dagger', LOS[4][key])])
+    array(var, [(nm + LN[i], LOS[i][key]) for i in range(2)] + [(nm + 'Sword', LOS[0][key]), (nm + 'Katana', LOS[3][key]), (nm + 'Dagger', LOS[4][key]), (nm + 'Glaive', LOS[5][key])])
 for var, name, frame in [('ksHeavyUp', 'samuraiHeavyWindup', LOS[0]['heavyup']), ('ksHeavySlash', 'samuraiHeavy', LOS[0]['heavy']),
                          ('ksBlock', 'samuraiBlock', LOS[1]['block']), ('ksDraw', 'samuraiBowDraw', LOS[2]['draw']), ('ksLoose', 'samuraiBowLoose', LOS[2]['loose']),
                          ('ksIai', 'samuraiKatanaSheathedCharge', LOS[3]['iai']), ('ksIaiDash', 'samuraiKatanaDash', LOS[3]['iaiDash']),
                          ('ksIaiEnd', 'samuraiKatanaDashFinish', LOS[3]['iaiEnd']), ('ksLeapUp', 'samuraiDaggerLeapWindup', LOS[4]['leapUp']),
-                         ('ksLeap', 'samuraiDaggerLeap', LOS[4]['leap'])]:
+                         ('ksLeap', 'samuraiDaggerLeap', LOS[4]['leap']), ('ksSlamUp', 'samuraiGlaiveSlamWindup', LOS[5]['slamUp']),
+                         ('ksSlam', 'samuraiGlaiveSlam', LOS[5]['slam'])]:
     single(var, name, frame)
 array('ksOffer', [('samuraiOffering' + LN[i], f) for i, f in enumerate(SOFFER)])
 anim('ksClimb', 'samuraiClimb', [LOS[0]['climb1'], LOS[0]['climb2']], 130)
 anim('sparkImgs', 'smoulderSpark', X.smoulder_sparks(), 120)
 single('kLeapUp', 'knightDaggerLeapWindup', LO[4]['leapUp'])
 single('kLeap', 'knightDaggerLeap', LO[4]['leap'])
+single('kSlamUp', 'knightGlaiveSlamWindup', LO[5]['slamUp'])
+single('kSlam', 'knightGlaiveSlam', LO[5]['slam'])
 # ---- boss: [normal, enraged dim, enraged bright]
 for var, base, key in [('bIdle', 'wardenIdle', 'b_idle'), ('bRaise', 'wardenSlamWindup', 'b_raise'), ('bSlam', 'wardenSlam', 'b_slam'),
                        ('bSweepUp', 'wardenSweepWindup', 'b_sweepup'), ('bSweep', 'wardenSweep', 'b_sweep'), ('bCrouch', 'wardenChargeWindup', 'b_crouch'),
@@ -221,7 +224,7 @@ for var, name, g in [('arrowFlat', 'arrow', fl), ('arrowDiag', 'arrowDiagonal', 
                      ('manGlowImg', 'prisonerTransforming', Z.man_glow()), ('wizardImg', 'glargon', Z.wizard()),
                      ('wizardCastImg', 'glargonCasting', Z.wizard(cast=True, glow=True)), ('noteImg', 'glargonsNote', Z.note_img())]:
     single(var, name, g)
-array('icons', [('iconSword', Q.icon('sword')), ('iconSwordShield', Q.icon('shield')), ('iconBow', Q.icon('bow')), ('iconLocked', Q.icon('lock')), ('iconAmulet', W.amulet_icon()), ('iconKatana', V.katana_icon()), ('iconDagger', X.dagger_icon()), ('iconStalwart', X.stalwart_icon()), ('iconFocus', X.focus_icon()), ('iconBrewer', X.brewer_icon())])
+array('icons', [('iconSword', Q.icon('sword')), ('iconSwordShield', Q.icon('shield')), ('iconBow', Q.icon('bow')), ('iconLocked', Q.icon('lock')), ('iconAmulet', W.amulet_icon()), ('iconKatana', V.katana_icon()), ('iconDagger', X.dagger_icon()), ('iconStalwart', X.stalwart_icon()), ('iconFocus', X.focus_icon()), ('iconBrewer', X.brewer_icon()), ('iconGlaive', SAC.glaive_icon())])
 # ---- backgrounds
 for var, name, g in [('bgField', 'bgFrostbittenField', Z.bg_battlefield()), ('bgLake', 'bgStillLake', Z.bg_lake()), ('bgCell', 'bgCell', Q.bg_cell()), ('bgTitle', 'bgTitle', R.bg_title()), ('bgGate', 'bgAshenGate', R.bg_gate()), ('bgHall', 'bgSunkenHall', Q.bg_hall2()),
                      ('bgWoods', 'bgWhisperingWoods', Q.bg_forest()), ('bgRampart', 'bgArchersRampart', Q.bg_rampart()), ('bgArena', 'bgWardenArena', R.bg_arena()),

@@ -122,7 +122,7 @@ function readInput() {
         }
     } else if (controller.A.isPressed()) {
         aHeld += 1
-        if ((loadout == 0 || loadout == 4) && aHeld == 9) {
+        if ((loadout == 0 || loadout == 4 || loadout == 5) && aHeld == 9) {
             queueAction("heavy")
         }
         if (loadout == 1 && aHeld >= 4 && isFree() && py == supportAt(px, py)) {
@@ -144,7 +144,7 @@ function readInput() {
                 queueAction("light")
             }
         } else if (aHeld > 0 && aHeld < 9) {
-            if (loadout == 0 || loadout == 3 || loadout == 4) {
+            if (loadout == 0 || loadout == 3 || loadout == 4 || loadout == 5) {
                 queueAction("light")
             } else {
                 queueAction("shoot")
@@ -324,6 +324,11 @@ function startAction() {
     if (buf == "light" && stamina > 0) {
         startLight(1)
     }
+    if (buf == "heavy" && loadout == 5 && cordials <= 0) {
+        // the Glaive's slam costs a Cordial: none left, nothing happens
+        music.play(music.melodyPlayable(music.buzzer), music.PlaybackMode.InBackground)
+        buf = ""
+    }
     if (buf == "heavy" && stamina > 0) {
         pState = "heavy"
         pFrame = 0
@@ -388,7 +393,9 @@ function doAction() {
     if ((pState == "light" && pFrame >= (loadout == 3 ? 6 : 8) || pState == "heavy" && pFrame >= 19) && tryRiposte()) {
         pFrame = 1
     }
-    if (pState == "light" && loadout == 3) {
+    if (pState == "light" && loadout == 5) {
+        glaiveLight()
+    } else if (pState == "light" && loadout == 3) {
         katanaLight()
     } else if (pState == "light" && loadout == 4) {
         daggerLight()
@@ -444,7 +451,9 @@ function doAction() {
             }
         }
     }
-    if (pState == "heavy" && loadout == 4) {
+    if (pState == "heavy" && loadout == 5) {
+        glaiveSlam()
+    } else if (pState == "heavy" && loadout == 4) {
         daggerHeavy()
     } else if (pState == "heavy") {
         if (pFrame > 11 && pFrame < 18) {
@@ -735,6 +744,8 @@ function animateKnight() {
         } else if (Math.idiv(animT, 20) % 2 == 1) {
             im = kIdle2[loadout]
         }
+    } else if (pState == "light" && loadout == 5) {
+        im = glaiveImage()
     } else if (pState == "light") {
         if (combo == 1) {
             if (pFrame < 5) {
@@ -755,6 +766,8 @@ function animateKnight() {
         } else {
             im = kThrust[loadout]
         }
+    } else if (pState == "heavy" && loadout == 5) {
+        im = pFrame < 18 ? kSlamUp : kSlam
     } else if (pState == "heavy" && loadout == 4) {
         if (pFrame < 7) {
             im = kLeapUp

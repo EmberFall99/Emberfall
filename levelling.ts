@@ -51,7 +51,14 @@ function meleeMul(): number {
 function katanaMul(): number {
     return (1 + statBonus(lvDex)) * emberMul() * curseMul()
 }
+// the Glaive: Strength, and Attunement too (+6% a level)
+function glaiveMul(): number {
+    return (1 + statBonus(lvStr) + 0.06 * lvAtt) * emberMul() * curseMul()
+}
 function weaponMul(): number {
+    if (loadout == 5) {
+        return glaiveMul()
+    }
     if (loadout == 3 || loadout == 4) {
         // the katana and the Rusted Dagger scale with dexterity
         return katanaMul()

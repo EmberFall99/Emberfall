@@ -289,3 +289,10 @@ let hasGlaive = false
 let freezeIn = 0
 // after you thaw you can't be frozen again straight away
 let frostImmune = 0
+// the Dragon Tail Glaive (loadout 5): its slam's attack id, whether this slam's Cordial came back, who it cut down
+let slamID = -1
+let slamRefunded = false
+let glaiveSlain: boolean[] = []
+for (let gs = 0; gs <= eType.length - 1; gs++) {
+    glaiveSlain.push(false)
+}

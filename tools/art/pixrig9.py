@@ -311,3 +311,35 @@ def glaive_icon():
     g = G(12, 12, 0, 0)
     glaive(g, (4, 8), -45, length=14)
     return g
+
+# ---------------------------------------------------------------- you, with the Glaive (loadout 5). Follows Q.SAMURAI.
+def glaive_frames():
+    import pixrig2 as Q
+    k = lambda **kw: Q.knight('glaive', **kw)
+    f = {}
+    f['idle1'] = k(arm=-40, sword=78)
+    f['idle2'] = k(arm=-38, sword=75, crouch=1)
+    for i, (lg, ln) in enumerate([((4, 0), (-3, 0)), ((1, 0), (0, 0)), ((-2, 0), (4, 0)), ((0, 0), (1, 0))]):
+        f[f'walk{i+1}'] = k(legs=(lg, ln), lean=1, arm=-40, sword=72, crouch=-1 if i % 2 else 0)
+    f['jump'] = k(legs=((2, -3), (-3, -2)), knees=((3, -6), (-1, -6)), arm=-20, sword=55)
+    f['drink'] = Q.knight('glaive', arm=120, flask=True, back_arm=-100)
+    f['hurt'] = k(lean=-2, arm=-140, sword=150, back_arm=170, legs=((2, 0), (-3, 0)))
+    f['climb1'] = Q.knight('none', arm=95, back_arm=60, legs=((2, -2), (-2, 0)), knees=((3, -5), (-2, -4)))
+    f['climb2'] = Q.knight('none', arm=60, back_arm=95, legs=((2, 0), (-2, -2)), knees=((2, -4), (-3, -5)))
+    # two great cleaves and a thrust
+    f['windup'] = k(lean=-2, arm=150, sword=150, legs=((3, 0), (-4, 0)), back_arm=-150)
+    f['slash'] = k(lean=3, arm=-20, sword=-30, legs=((5, 0), (-4, 0)), back_arm=-160, fx=slash_arc(2, -13, 15, 130, -40))
+    f['windup2'] = k(lean=1, arm=-40, sword=-50, crouch=1, legs=((4, 0), (-4, 0)), back_arm=-150)
+    f['slash2'] = k(lean=2, arm=70, sword=80, legs=((4, 0), (-4, 0)), back_arm=-140, fx=slash_arc(2, -13, 15, -50, 110))
+    f['windup3'] = k(lean=-3, arm=180, sword=0, crouch=2, legs=((5, 0), (-5, 0)), back_arm=-60)
+    def long_thrust(g):
+        for x in range(14, 20):
+            g.set(x, -13, '1')
+    f['thrust'] = k(lean=5, arm=0, sword=0, crouch=1, legs=((7, 0), (-5, 0)), back_arm=-150, fx=long_thrust)
+    # the special: raised high, then driven into the ground - ice bursts out
+    f['slamUp'] = k(lean=-1, arm=110, sword=100, crouch=-1, legs=((3, 0), (-3, 0)), back_arm=-100)
+    def burst(g):
+        for (x, y) in ((10, -1), (12, -3), (14, -1), (16, -4), (18, -2), (11, -6), (15, -7), (8, -3)):
+            g.set(x, y, '9'); g.set(x, y - 1, '1')
+    f['slam'] = k(lean=4, arm=-30, sword=-42, crouch=3, legs=((6, 0), (-5, 0)), back_arm=-40, fx=burst)
+    return f

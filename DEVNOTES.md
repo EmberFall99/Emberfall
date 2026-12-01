@@ -367,6 +367,30 @@ The menu gains an armour page.
   45,45,45,55,65,75,85,93,100,160,220 (full base bar at 8, full max-Constitution bar at 10). Levels 1–2 cost double,
   3–10 triple; caps at 10. Brewer's ×1.5 (rounded); the armour halves it.
 
+### Chunk 8 – The Sacrifice and the Dragon Tail Glaive *(done, v0.12.0)*
+- **The door:** with the talisman, "A: Open" at the square's ice door (`cultDoorOpen`, `openCultDoor()`); the square
+  then shows `bgSquareOpen` and walking right goes to **area 34**, the altar of the Frost Dragon (`pixrig9.bg_altar`:
+  dark ice-glazed stone, dragon shrines, an ice altar with a great dragon skull).
+- **The Sacrifice** (slot 39, `SC`, `sacrifice.ts`): kneels at the altar (`KNEEL_X` 112) until you pass x 52, rises,
+  banner THE SACRIFICE, his own music (`songSacrifice`), the way out freezes shut. 1000 HP, phases at 600 and 250
+  (40/35/25; he can't skip a phase in one hit, and can't be hurt while changing). No stagger – only parries open him.
+  - **1:** cleave / cleave / thrust (34/34/42, windups 20/16/18, long recovery); the **cone** (26-tick tell, 74px,
+    20 dmg + frozen 45 ticks = 1.5s).
+  - **2:** wings burst out, bigger skull. Combo (+15 frost a hit); the **breath charge** (30-tick tell, then 1.5
+    px/tick to the wall, locked in; only the first 38px hurts: 26 dmg + frozen 75 ticks = 2.5s; rolling/dashing
+    makes you immune, so roll through him); **volleys** (5 ice balls from the sky, `iceFromSky`, 220-tick cooldown).
+  - **3:** the armour sheds (shards), pale-blue, panting. Speed 1.6, windups 8/6/9, 48/48/56 + 55 frost per hit,
+    short recovery, closes with the thrust.
+  - Frost: `freezeIn` (freeze outright if the hit lands) and `freezeFor(t)`; after thawing, `frostImmune` 30 ticks.
+  - Dies: SACRIFICE FELLED, drops the Glaive (`glaiveItem`, `hasGlaive`). Flags 28–30: cultDoorOpen,
+    sacrificeDead, hasGlaive.
+- **The Dragon Tail Glaive** (loadout 5, `glaive.ts`, icon 10; frames in `pixrig9.glaive_frames`, 40×32 canvas, both
+  looks): needs Str 10; `glaiveMul()` = Str bonus + 6% per Attunement level. Tap: cleave (26), cleave (26), thrust
+  (34, longest reach), slow. Hold: **the slam** – costs a Cordial (spent at frame 18, so a roll in the wind-up cancels
+  it for free), hits all round (40px, 30 heavy), enemies it hits are `iced` for 90 ticks (not bosses); a kill with it
+  refunds the Cordial once (`slamID`, `slamRefunded`). Anything it kills sets `glaiveSlain[i]` – crypt skeletons
+  stay dead (reset by `setupEnemy`). Description is a placeholder for Charlie.
+
 ### Later
 - Glargon at the top of the mountain (the glass of wine). A way back to earlier areas later (like Dark Souls' crow).
 - The Shrine of the Justicar (the pardon; your friend's name). Enemies of the Shadowed Men.

@@ -9,7 +9,8 @@ SAMURAI = False
 
 def knight(weapon='sword', lean=0, legs=((2, 0), (-2, 0)), knees=None, arm=-60, sword=60, crouch=0, fx=None,
            back_arm=-110, block=False, bow_draw=0, flask=False, sheathed=False):
-    g = G(30, 24, 15, 23)
+    # the Glaive is long: its frames get a bigger canvas (same feet position)
+    g = G(40, 32, 20, 31) if weapon == 'glaive' else G(30, 24, 15, 23)
     hy = -7 + crouch
     sx = lean
     g.poly([(sx - 1, hy - 6), (sx - 5, hy - 2), (-5, hy + 3), (-3, hy + 2), (-2, hy + 4), (0, hy)], '2')
@@ -73,6 +74,16 @@ def knight(weapon='sword', lean=0, legs=((2, 0), (-2, 0)), knees=None, arm=-60, 
         g.set(*P(hand, sword, -1), 'e')
         g.line(P(hand, sword, 1), P(hand, sword, 9), '1')
         g.line(P(hand, sword + 90, 1), P(hand, sword - 90, 1), '5')
+    elif weapon == 'glaive':
+        # the Dragon Tail Glaive: a long dark haft, a curved, ridged blade like the spike of a dragon's tail
+        butt = P(hand, sword, -6)
+        end = P(hand, sword, 11)
+        g.line(butt, end, 'e')
+        for k in range(0, 7):
+            c = P(end, sword - k * 9, k)
+            g.set(*c, '1' if k < 3 else '9')
+            if k % 2 == 1:
+                g.set(*P(c, sword + 90, 1), '6')
     elif weapon == 'dagger':
         # a short, rust-eaten dagger
         g.set(*P(hand, sword, -1), 'e')

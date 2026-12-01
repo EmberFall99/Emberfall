@@ -240,7 +240,7 @@ def samurai_kneeling():
 def offering_frames():
     """arms flung out to the sides, head back: the curse feeding (one per loadout weapon)"""
     out = []
-    for w in ('sword', 'shield', 'bow', 'katana', 'dagger'):
+    for w in ('sword', 'shield', 'bow', 'katana', 'dagger', 'glaive'):
         def drops(g):
             for (x, y) in ((-10, -16), (9, -18), (-7, -21), (6, -10)):
                 g.set(x, y, '2')
