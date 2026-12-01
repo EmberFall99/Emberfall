@@ -389,7 +389,7 @@ The menu gains an armour page.
   (34, longest reach), slow. Hold: **the slam** – costs a Cordial (spent at frame 18, so a roll in the wind-up cancels
   it for free), hits all round (40px, 30 heavy), enemies it hits are `iced` for 90 ticks (not bosses); a kill with it
   refunds the Cordial once (`slamID`, `slamRefunded`). Anything it kills sets `glaiveSlain[i]` – crypt skeletons
-  stay dead (reset by `setupEnemy`). Description is a placeholder for Charlie.
+  stay dead (reset by `setupEnemy`). Description is Charlie's. The blade is a guandao-style broad blade curving forward (`guandao_blade`).
 
 ### Later
 - Glargon at the top of the mountain (the glass of wine). A way back to earlier areas later (like Dark Souls' crow).

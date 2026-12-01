@@ -9,24 +9,31 @@ ARENA_ALTAR_X = 140        # the altar and its great dragon skull, right of the 
 KNEEL_X = 112              # where he kneels, facing it
 GLAIVE_COLOURS = ('e', '9', '1', '6')
 
+def guandao_blade(g, base, ang, length, width, side=-1, glow=False):
+    """a broad blade like a guandao's: the back runs straight on from the haft, the edge bulges out wide and the tip
+    sweeps forward, away from the haft. `side` picks which side the edge is on (-1 = forward when held upright)."""
+    g.line(P(base, ang + 90, -2), P(base, ang + 90, 2), '5')                 # a small gold collar
+    for k in range(1, length + 1):
+        t = k / length
+        spine = P(base, ang, k)
+        w = max(1, round(width * math.sin(math.pi * min(1, t * 1.15)) ** 0.6))
+        bend = round(side * (t ** 2) * width * 0.9)                           # the tip sweeps out to the edge side
+        for d in range(0, w + 1):
+            c = P(spine, ang - 90 * side, d + bend)
+            g.set(*c, '1' if d == w else ('9' if d > 0 else '6'))
+        if glow and k % 2 == 0:
+            g.set(*P(spine, ang - 90 * side, w + bend + 1), '9')
+    # a little spike on the back near the base, as a guandao has
+    g.set(*P(P(base, ang, 2), ang + 90 * side, 1), '6')
+    g.set(*P(P(base, ang, 3), ang + 90 * side, 2), '9')
+
 def glaive(g, hand, ang, length=26, glow=False):
-    """the Dragon Tail Glaive: a long dark haft, ending in a curved, ridged blade like the spike of a dragon's tail"""
+    """the Dragon Tail Glaive: a long dark haft and a broad, forward-curving blade (a guandao), frost-pale"""
     butt = P(hand, ang, -9)
-    end = P(hand, ang, length - 9)
+    end = P(hand, ang, length - 14)
     g.line(butt, end, 'e')
     g.set(*butt, 'c')
-    # the blade: curves back along one side, serrated with little spines
-    for k in range(0, 11):
-        c = P(end, ang - k * 4, k)
-        g.set(*c, '1' if k < 4 else '9')
-        g.set(*P(c, ang + 90, 1), '9')
-        if k % 3 == 1:
-            g.set(*P(c, ang - 90, 1), '6')
-    tip = P(end, ang - 40, 10)
-    g.set(*tip, '1')
-    if glow:
-        for k in range(0, 10, 2):
-            g.set(*P(P(end, ang - k * 4, k), ang + 90, 3), '9')
+    guandao_blade(g, end, ang, 15, 4, glow=glow)
 
 def skull_helm(g, hx, hy, big=False, glow=True):
     """a dragon's skull worn as a helm: long snout forward, horns sweeping back"""
@@ -309,7 +316,12 @@ def glaive_pickup():
 
 def glaive_icon():
     g = G(12, 12, 0, 0)
-    glaive(g, (4, 8), -45, length=14)
+    g2 = G(12, 12, 0, 0)
+    import pixrig2 as Q
+    butt = (1, 11)
+    end = P(butt, 45, 6)
+    g.line(butt, end, 'e')
+    guandao_blade(g, end, 45, 6, 2)
     return g
 
 # ---------------------------------------------------------------- you, with the Glaive (loadout 5). Follows Q.SAMURAI.

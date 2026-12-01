@@ -14,8 +14,7 @@ let itemDesc = ["A knight's sword. Well made from fine steel.",
     "A wooden yeoman's bow.",
     "Shimmers with the glow of meteorite steel. As sharp as the day it was forged.",
     "Once a fine dagger, embellished with engravings. The pommel still bears the symbol of the Shadowed Men.",
-    // placeholder - Charlie to write the real one
-    "Its blade is the tip of a frost dragon's tail. Cold to the touch, it hums with old magic."]
+    "The bladed tail of a young frost wyvern. It hums with ancient magic."]
 // which stat each weapon scales with (2 Strength, 3 Dexterity) and the level it needs to be wielded
 let itemStat = [2, 2, 3, 3, 3, 2]
 let itemReq = [0, 3, 3, 5, 8, 10]

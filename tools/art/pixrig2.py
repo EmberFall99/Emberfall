@@ -75,15 +75,12 @@ def knight(weapon='sword', lean=0, legs=((2, 0), (-2, 0)), knees=None, arm=-60, 
         g.line(P(hand, sword, 1), P(hand, sword, 9), '1')
         g.line(P(hand, sword + 90, 1), P(hand, sword - 90, 1), '5')
     elif weapon == 'glaive':
-        # the Dragon Tail Glaive: a long dark haft, a curved, ridged blade like the spike of a dragon's tail
+        # the Dragon Tail Glaive: a long dark haft and a broad blade curving forward, like a guandao
+        import pixrig9
         butt = P(hand, sword, -6)
-        end = P(hand, sword, 11)
+        end = P(hand, sword, 8)
         g.line(butt, end, 'e')
-        for k in range(0, 7):
-            c = P(end, sword - k * 9, k)
-            g.set(*c, '1' if k < 3 else '9')
-            if k % 2 == 1:
-                g.set(*P(c, sword + 90, 1), '6')
+        pixrig9.guandao_blade(g, end, sword, 8, 2)
     elif weapon == 'dagger':
         # a short, rust-eaten dagger
         g.set(*P(hand, sword, -1), 'e')
