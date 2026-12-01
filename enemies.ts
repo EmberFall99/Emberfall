@@ -9,6 +9,10 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
     if (eType[i] == "sacrifice" && !(sacrificeCanBeHit(i))) {
         return false
     }
+    if (eType[i] == "sacrifice" && sacrificeCatches(i, fromX)) {
+        // (the arrow's gone: he has it)
+        return true
+    }
     if (eType[i] == "redhand") {
         let r = redHandHit(i, heavy, fromX)
         if (r == 0) {

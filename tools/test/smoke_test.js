@@ -662,6 +662,26 @@ function inFolke(Gx) {
   check('...caught in the cone: frozen for 1.5 seconds', B.get('pState') == 'frozen' && B.get('frozenT') == 45);
   B.run(46);
   check('...then you thaw, and can\'t be frozen again straight away', B.get('pState') != 'frozen' && B.get('frostImmune') > 0);
+  // he catches your first arrow and throws it back, iced
+  {
+    const A = load(JSON.parse(JSON.stringify(B.store)));
+    A.get('goToArea(34)'); A.set('gameState', 'play'); A.keys.delete('A'); A.set('waitRelease', false);
+    const ai = A.get('SC'); A.get('eState[' + ai + '] = "stalk"'); A.get('eX[' + ai + '] = 110'); A.get('eFrame[' + ai + '] = -999');
+    A.set('loadout', 2); A.set('px', 30); A.set('pDir', 1); A.set('pState', 'idle'); A.set('invuln', 0); A.set('hp', 300); A.set('frostImmune', 0);
+    const hp0 = A.get('eHP')[ai];
+    A.keys.add('A'); A.tick(); A.keys.delete('A');
+    let caught = false, back = false; for (let t = 0; t < 40; t++) { A.tick(); if (A.get('eState')[ai] == 'catch') caught = true; if (A.get('ibArrow').some((x, k) => x && A.get('ibOn')[k])) back = true; }
+    check('The Sacrifice catches your first arrow...', caught && A.get('eHP')[ai] == hp0);
+    for (let t = 0; t < 40 && A.get('hp') == 300; t++) A.tick(); A.run(2);
+    check('...and throws it back at you, iced over', back && A.get('hp') < 300 && (A.get('frost') > 0 || A.get('pState') == 'frozen'));
+    A.get('eState[' + ai + '] = "stalk"'); A.get('eFrame[' + ai + '] = -999'); A.set('pState', 'idle'); A.set('invuln', 1e9);
+    A.keys.add('A'); A.tick(); A.keys.delete('A'); A.run(30);
+    check('...but only the first one each phase', A.get('eHP')[ai] < hp0);
+    // phase 1's gap closer: the dash
+    A.get('eState[' + ai + '] = "dashUp"'); A.get('eFrame[' + ai + '] = 0'); A.get('eX[' + ai + '] = 120'); A.set('px', 30); A.set('invuln', 0); A.set('hp', 300); A.set('pState', 'idle');
+    let x0 = A.get('eX')[ai]; A.run(45);
+    check('phase 1: a dash across the ice closes the gap', A.get('eX')[ai] < x0 - 60 && A.get('hp') < 300, 'x ' + A.get('eX')[ai]);
+  }
   // phase 2
   B.set('invuln', 1e9); B.set('hp', 500); B.get('eHP[' + sc + '] = 590'); B.get('eState[' + sc + '] = "stalk"'); B.tick();
   check('at 60%: the wings burst out', B.get('scPhase') == 2 && B.get('eState')[sc] == 'burst');
@@ -673,6 +693,14 @@ function inFolke(Gx) {
     B.tick(); seen2.add(B.get('eState')[sc]);
   }
   check('phase 2: the breath charge and the ice volleys', ['breathUp', 'breath', 'volley'].every(x => seen2.has(x)), [...seen2].join(','));
+  // phase 2's gap closer: up into the air, and down on top of you
+  B.get('dropAllIce()'); B.get('eState[' + sc + '] = "flyUp"'); B.get('eFrame[' + sc + '] = 0'); B.get('eX[' + sc + '] = 120'); B.set('px', 40); B.set('pState', 'idle');
+  let maxH = 0; for (let t = 0; t < 30; t++) { B.set('pState', 'idle'); B.tick(); maxH = Math.max(maxH, B.get('eH')[sc]); }
+  check('phase 2: he flies up out of reach, drifting over you (his shadow below)', maxH >= 60 && !B.get('scShadow').flags.inv && Math.abs(B.get('eX')[sc] - 40) < 50);
+  B.set('invuln', 0); B.set('hp', 500); B.set('frostImmune', 0);
+  for (let t = 0; t < 40 && B.get('eH')[sc] > 0; t++) { B.set('px', B.get('scLandX')); B.set('pState', 'idle'); B.tick(); } B.run(2);
+  check('...and slams down where you stood', B.get('eH')[sc] == 0 && B.get('hp') < 500);
+  B.set('invuln', 1e9);
   // the breath: locked in to the wall; in front of it you freeze for 2.5s
   B.get('dropAllIce()'); B.get('eX[' + sc + '] = 40'); B.get('eDir[' + sc + '] = 1'); B.get('eState[' + sc + '] = "breath"'); B.get('eFrame[' + sc + '] = 0'); B.set('scBreathHit', false);
   B.set('px', 100); B.set('invuln', 0); B.set('pState', 'idle'); B.set('frostImmune', 0);

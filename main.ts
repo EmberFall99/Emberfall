@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.12.1"
+let VERSION = "v0.12.2"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {
@@ -101,6 +101,12 @@ for (let ib2 = 0; ib2 <= ICE - 1; ib2++) {
     ibSpr.push(ibs)
 }
 // The Sacrifice's cone of ice / dragon's breath, and the Glaive where he falls
+let scShadowImg = image.create(28, 4)
+scShadowImg.fillRect(3, 0, 22, 4, 15)
+scShadowImg.fillRect(0, 1, 28, 2, 15)
+let scShadow = sprites.create(scShadowImg, SpriteKind.Scenery)
+scShadow.setFlag(SpriteFlag.Invisible, true)
+scShadow.z = 1
 let scBreath = sprites.create(coneImgs[0], SpriteKind.Scenery)
 scBreath.setFlag(SpriteFlag.Invisible, true)
 scBreath.z = 9

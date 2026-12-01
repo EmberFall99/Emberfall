@@ -220,7 +220,9 @@ function setupEnemy(i: number) {
             // back on his knees at the altar, as if you'd never come
             eState[i] = "kneel"
             eDir[i] = 1
+            eH[i] = 0
             scPhase = 1
+            scCaught = false
             scVolleyCD = 0
             if (sacrificeDead) {
                 eAlive[i] = 0

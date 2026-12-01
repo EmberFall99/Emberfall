@@ -16,6 +16,10 @@ let scPhase = 1
 let scBreathHit = false
 let scVolleyCD = 0
 let scCombo = 0
+// he catches the first arrow you loose at him in each phase, and throws it back iced over
+let scCaught = false
+// where he'll come down from the fly-slam
+let scLandX = 0
 
 function sacrificeActive(): boolean {
     return area == 34 && !(sacrificeDead) && eAlive[SC] == 1 && eState[SC] != "kneel" && eState[SC] != "dying"
@@ -51,6 +55,8 @@ function sacrificeThink(i: number, dist: number): Image {
     // phase changes: he can't be hurt while he changes
     if (scPhase == 1 && eHP[i] <= SC_PHASE2 && st != "burst") {
         scPhase = 2
+        scCaught = false
+        eH[i] = 0
         eHP[i] = SC_PHASE2
         st = "burst"
         eState[i] = "burst"
@@ -61,6 +67,8 @@ function sacrificeThink(i: number, dist: number): Image {
         eSprites[i].startEffect(effects.blizzard, 900)
     } else if (scPhase == 2 && eHP[i] <= SC_PHASE3 && st != "shed") {
         scPhase = 3
+        scCaught = false
+        eH[i] = 0
         eHP[i] = SC_PHASE3
         st = "shed"
         eState[i] = "shed"
@@ -247,9 +255,89 @@ function sacrificeThink(i: number, dist: number): Image {
             scVolleyCD = 220
             scStalk(i, 10)
         }
+    } else if (st == "catch") {
+        // your arrow, plucked out of the air - turned over in his hand as the frost creeps up it
+        im = scWindup1[fm]
+        if (f == 16) {
+            eDir[i] = sign(dist)
+            iceArrowBack(i)
+        }
+        if (f > 22) {
+            scStalk(i, 6)
+        }
+    } else if (st == "dashUp") {
+        // phase 1's gap closer: he drops low, the Glaive drawn back...
+        im = scWindup3[fm]
+        if (f == 1) {
+            eDir[i] = sign(dist)
+        }
+        if (f > 16) {
+            eState[i] = "dash"
+            eFrame[i] = 0
+            scBreathHit = false
+            music.play(music.melodyPlayable(music.smallCrash), music.PlaybackMode.InBackground)
+        }
+    } else if (st == "dash") {
+        // ...and drives across the ice at you, the blade out in front
+        im = scThrust[fm]
+        eX[i] = eX[i] + eDir[i] * 5
+        let ahead2 = eDir[i] * (px - eX[i])
+        if (ahead2 > -6 && ahead2 < 26 && Math.abs(py) < 26 && !(scBreathHit)) {
+            scBreathHit = true
+            dmgIn += 36
+            dmgDir = eDir[i]
+        }
+        if (f > 18 || ahead2 < -14 || eDir[i] > 0 && eX[i] >= eMax[i] || eDir[i] < 0 && eX[i] <= eMin[i]) {
+            eState[i] = "rec"
+            eFrame[i] = 8
+        }
+    } else if (st == "flyUp") {
+        // phase 2's gap closer: the wings beat and he rises out of reach, drifting over you...
+        im = Math.idiv(f, 4) % 2 == 0 ? scVolley : scBreathUp
+        if (f == 1) {
+            music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
+        }
+        eH[i] = Math.min(70, eH[i] + 4)
+        scLandX = Math.max(eMin[i], Math.min(eMax[i], px))
+        eX[i] = eX[i] + Math.max(-2.5, Math.min(2.5, scLandX - eX[i]))
+        eDir[i] = sign(dist)
+        // the last moment you can see where he'll land: he stops following you
+        if (f > 34) {
+            eState[i] = "slamDown"
+            eFrame[i] = 0
+        }
+    } else if (st == "slamDown") {
+        // ...then drops like a stone, the Glaive first
+        im = scCleave2[fm]
+        if (f > 6) {
+            eH[i] = Math.max(0, eH[i] - 14)
+        }
+        if (eH[i] == 0) {
+            music.play(music.melodyPlayable(music.bigCrash), music.PlaybackMode.InBackground)
+            scene.cameraShake(4, 300)
+            if (Math.abs(px - eX[i]) < 30 && py < 20 && scCanCatch()) {
+                dmgIn += 40
+                dmgDir = sign(px - eX[i])
+                frostIn += 30
+            }
+            for (let n = 0; n <= 9; n++) {
+                let sh = sprites.create(iceSparks[n % 2], SpriteKind.Smoulder)
+                sh.setPosition(eX[i] + randint(-30, 30), GROUND - randint(0, 4))
+                sh.vx = randint(-30, 30)
+                sh.vy = randint(-60, -20)
+                sh.lifespan = randint(300, 600)
+                sh.z = 12
+            }
+            eState[i] = "rec"
+            eFrame[i] = 4
+        }
     } else if (st == "dying") {
         im = scDead
     }
+    // his shadow on the ice while he's in the air
+    scShadow.setFlag(SpriteFlag.Invisible, !(st == "flyUp" || st == "slamDown"))
+    scShadow.x = eX[i]
+    scShadow.y = GROUND
     // the cone and the breath, drawn in front of him
     scBreath.setFlag(SpriteFlag.Invisible, !(st == "cone" && f >= 1 && f <= 12 || st == "breath"))
     if (st == "cone") {
@@ -276,6 +364,9 @@ function scChoose(i: number, d: number) {
     if (scPhase == 1) {
         if (d < 46) {
             eState[i] = r <= 6 ? "w1" : "coneUp"
+        } else if (d > 70 && r <= 6) {
+            // too far: he closes the gap
+            eState[i] = "dashUp"
         } else if (d < 80 && r <= 4) {
             eState[i] = "coneUp"
         } else {
@@ -284,6 +375,9 @@ function scChoose(i: number, d: number) {
     } else if (scPhase == 2) {
         if (d < 40 && r <= 6) {
             eState[i] = "w1"
+        } else if (d > 60 && r <= 4) {
+            // too far: up into the air, and down on top of you
+            eState[i] = "flyUp"
         } else if (r <= 4) {
             eState[i] = "breathUp"
         } else if (scVolleyCD == 0 && r <= 8) {
@@ -314,6 +408,7 @@ function iceFromSky(x: number) {
             ibVx[k] = randint(-3, 3) / 10
             ibVy[k] = 1
             ibFloor[k] = 0
+            iceKind(k, false)
             ibSpr[k].setFlag(SpriteFlag.Invisible, false)
             ibSpr[k].setPosition(ibX[k], ibY[k])
             music.play(music.melodyPlayable(music.pewPew), music.PlaybackMode.InBackground)
@@ -324,7 +419,41 @@ function iceFromSky(x: number) {
 // his rules for being hit: false = it doesn't land
 function sacrificeCanBeHit(i: number): boolean {
     let st = eState[i]
-    return !(st == "kneel" || st == "rise" || st == "burst" || st == "shed")
+    return !(st == "kneel" || st == "rise" || st == "burst" || st == "shed" || st == "catch")
+}
+// your first arrow each phase: caught, if he isn't busy swinging
+function sacrificeCatches(i: number, fromX: number): boolean {
+    let st = eState[i]
+    if (scCaught || fromX == px || !(st == "stalk" || st == "rec")) {
+        return false
+    }
+    scCaught = true
+    eState[i] = "catch"
+    eFrame[i] = 0
+    eDir[i] = sign(fromX - eX[i])
+    music.play(music.melodyPlayable(music.knock), music.PlaybackMode.InBackground)
+    return true
+}
+// ...and throws it back at you, iced over: it hits hard and freezes
+function iceArrowBack(i: number) {
+    for (let k = 0; k <= ICE - 1; k++) {
+        if (!(ibOn[k])) {
+            ibOn[k] = true
+            ibX[k] = eX[i] + eDir[i] * 10
+            ibY[k] = GROUND - eH[i] - 30
+            let tx = px - ibX[k]
+            let ty = GROUND - py - 9 - ibY[k]
+            let dd = Math.max(1, Math.sqrt(tx * tx + ty * ty))
+            ibVx[k] = tx / dd * 5
+            ibVy[k] = ty / dd * 5
+            ibFloor[k] = 0
+            iceKind(k, true)
+            ibSpr[k].setFlag(SpriteFlag.Invisible, false)
+            ibSpr[k].setPosition(ibX[k], ibY[k])
+            music.play(music.melodyPlayable(music.pewPew), music.PlaybackMode.InBackground)
+            return
+        }
+    }
 }
 function sacrificeFalls(i: number) {
     sacrificeDead = true
@@ -335,6 +464,8 @@ function sacrificeFalls(i: number) {
     showBanner(bnSacrificeDead, 150)
     dropAllIce()
     scBreath.setFlag(SpriteFlag.Invisible, true)
+    scShadow.setFlag(SpriteFlag.Invisible, true)
+    eH[i] = 0
     saveGame()
 }
 // the Glaive, where he fell (on the ice before the altar)
@@ -342,6 +473,7 @@ function updateSacrificeScenery() {
     glaiveItem.setFlag(SpriteFlag.Invisible, !(area == 34 && sacrificeDead && !(hasGlaive)))
     if (area != 34) {
         scBreath.setFlag(SpriteFlag.Invisible, true)
+        scShadow.setFlag(SpriteFlag.Invisible, true)
         return
     }
     if (sacrificeDead && !(hasGlaive)) {

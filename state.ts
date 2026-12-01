@@ -267,6 +267,11 @@ let ibVx: number[] = []
 let ibVy: number[] = []
 let ibFloor: number[] = []
 let ibSpr: Sprite[] = []
+// per ball: its gravity, damage and frost; and whether it's an arrow (The Sacrifice throws yours back)
+let ibGrav: number[] = []
+let ibDmg: number[] = []
+let ibFrost: number[] = []
+let ibArrow: boolean[] = []
 for (let ii = 0; ii <= ICE - 1; ii++) {
     ibOn.push(false)
     ibX.push(0)
@@ -274,6 +279,10 @@ for (let ii = 0; ii <= ICE - 1; ii++) {
     ibVx.push(0)
     ibVy.push(0)
     ibFloor.push(0)
+    ibGrav.push(0.18)
+    ibDmg.push(12)
+    ibFrost.push(30)
+    ibArrow.push(false)
 }
 // area 33: inside the cult hall - a warded room, a woman huddled by her fire (pixrig8.py)
 let HALL_DOOR_X = 71

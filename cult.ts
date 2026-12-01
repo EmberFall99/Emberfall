@@ -154,6 +154,7 @@ function launchIce(i: number) {
             ibVy[k] = (dy - 0.5 * ICE_G * t * t) / t
             // it bursts on the roof if that's where you were standing, otherwise on the ground
             ibFloor[k] = supportAt(px, py)
+            iceKind(k, false)
             ibSpr[k].setFlag(SpriteFlag.Invisible, false)
             ibSpr[k].setPosition(ibX[k], ibY[k])
             music.play(music.melodyPlayable(music.pewPew), music.PlaybackMode.InBackground)
@@ -167,13 +168,17 @@ function updateIce() {
             continue
         }
         ibX[k] = ibX[k] + ibVx[k]
-        ibVy[k] = ibVy[k] + ICE_G
+        ibVy[k] = ibVy[k] + ibGrav[k]
         ibY[k] = ibY[k] + ibVy[k]
-        ibSpr[k].setImage(iceballImgs[Math.idiv(animT, 3) % 2])
+        if (ibArrow[k]) {
+            ibSpr[k].setImage(faced(icedLook(arrowPower), sign(ibVx[k])))
+        } else {
+            ibSpr[k].setImage(iceballImgs[Math.idiv(animT, 3) % 2])
+        }
         ibSpr[k].setPosition(ibX[k], ibY[k])
         if (Math.abs(ibX[k] - px) < 5 && Math.abs(ibY[k] - (GROUND - py - 9)) < 9) {
-            rangedIn += 12
-            rangedFrost += 30
+            rangedIn += ibDmg[k]
+            rangedFrost += ibFrost[k]
             rangedDir = sign(ibVx[k])
             if (rangedDir == 0) {
                 rangedDir = 1
@@ -186,6 +191,13 @@ function updateIce() {
             ibSpr[k].setFlag(SpriteFlag.Invisible, true)
         }
     }
+}
+// an ordinary ice ball, or your own arrow thrown back, iced over
+function iceKind(k: number, arrow: boolean) {
+    ibArrow[k] = arrow
+    ibGrav[k] = arrow ? 0 : ICE_G
+    ibDmg[k] = arrow ? 24 : 12
+    ibFrost[k] = arrow ? 60 : 30
 }
 function shatterIce(k: number) {
     ibOn[k] = false

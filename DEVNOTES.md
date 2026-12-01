@@ -381,6 +381,13 @@ The menu gains an armour page.
     makes you immune, so roll through him); **volleys** (5 ice balls from the sky, `iceFromSky`, 220-tick cooldown).
   - **3:** the armour sheds (shards), pale-blue, panting. Speed 1.6, windups 8/6/9, 48/48/56 + 55 frost per hit,
     short recovery, closes with the thrust.
+  - v0.12.2 gap closers and a bow counter: **phase 1 dash** (`dashUp` 16-tick tell, low with the Glaive back, then
+    5 px/tick for up to 18 ticks, 36 dmg) when you're over 70px away; **phase 2 fly-slam** (`flyUp`: rises to
+    eH 70, drifts over you at 2.5 px/tick for ~34 ticks with a shadow on the ice, stops tracking, then `slamDown`:
+    40 dmg + 30 frost within 30px) when you're over 60px away. **Arrow catch**: the first arrow that would hit him in
+    each phase (only while he's stalking or recovering) is caught (`scCaught`, `sacrificeCatches`) and thrown back
+    16 ticks later as an iced arrow (`iceArrowBack`; the ice pool now has per-ball gravity/damage/frost and an arrow
+    look: 24 dmg + 60 frost, straight, no gravity).
   - Frost: `freezeIn` (freeze outright if the hit lands) and `freezeFor(t)`; after thawing, `frostImmune` 30 ticks.
   - Dies: SACRIFICE FELLED, drops the Glaive (`glaiveItem`, `hasGlaive`). Flags 28–30: cultDoorOpen,
     sacrificeDead, hasGlaive.
