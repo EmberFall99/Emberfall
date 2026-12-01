@@ -129,10 +129,10 @@ function doOffering() {
 // lacquer cuirass, plated shoulders and skirt) - the ks* lists in art.ts. These two lists line up frame for frame.
 let samuraiFrom: Image[] = kIdle1.concat(kIdle2).concat(kJump).concat(kDrink).concat(kHurt).concat(kWalk)
     .concat(kWindup).concat(kSlash).concat(kWindup2).concat(kSlash2).concat(kWindup3).concat(kThrust)
-    .concat([kHeavyUp, kHeavySlash, kBlock, kDraw, kLoose, kIai, kIaiDash, kIaiEnd, kLeapUp, kLeap]).concat(kOffer).concat(kClimb)
+    .concat([kHeavyUp, kHeavySlash, kBlock, kDraw, kLoose, kIai, kIaiDash, kIaiEnd, kLeapUp, kLeap]).concat(kOffer).concat(kClimb).concat(kDash)
 let samuraiTo: Image[] = ksIdle1.concat(ksIdle2).concat(ksJump).concat(ksDrink).concat(ksHurt).concat(ksWalk)
     .concat(ksWindup).concat(ksSlash).concat(ksWindup2).concat(ksSlash2).concat(ksWindup3).concat(ksThrust)
-    .concat([ksHeavyUp, ksHeavySlash, ksBlock, ksDraw, ksLoose, ksIai, ksIaiDash, ksIaiEnd, ksLeapUp, ksLeap]).concat(ksOffer).concat(ksClimb)
+    .concat([ksHeavyUp, ksHeavySlash, ksBlock, ksDraw, ksLoose, ksIai, ksIaiDash, ksIaiEnd, ksLeapUp, ksLeap]).concat(ksOffer).concat(ksClimb).concat(ksDash)
 // anything without a twin (the roll, death) is just recoloured: white plate -> dark lacquer, grey -> brown, plume -> gold
 let armFrom = [1, 11, 4]
 let armTo = [12, 14, 5]

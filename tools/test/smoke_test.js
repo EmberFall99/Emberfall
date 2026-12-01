@@ -27,6 +27,8 @@ G.set('souls', 300); G.set('px', 22); G.run(3); G.run(2, ['down']);
 check('resting opens the level-up menu', G.paused());
 G.press('down'); G.press('A'); G.press('B'); G.run(2);
 check('buying Constitution raises max health', G.get('maxHP') == 112 && G.get('souls') == 200);
+G.printed.length = 0; G.run(2);
+check('the embers counter shows what you have left after spending', G.printed.indexOf('200') >= 0 && G.printed.indexOf('300') < 0);
 
 // ---- the Warden, his key ring, the gate, Glargon, the lake
 G.set('doorOpen', true); G.get('goToArea(4)'); G.set('px', 150); G.set('pState', 'idle'); G.run(20, ['right']); G.run(60);
@@ -340,6 +342,9 @@ G.set('hasFocus', true);
 check('the amulet slot cycles through the amulets you own', G.get('nextAmulet(0)') == 1 && G.get('nextAmulet(1)') == 2 && G.get('nextAmulet(2)') == 3 && G.get('nextAmulet(3)') == 4 && G.get('nextAmulet(4)') == 0);
 G.set('amulet', 3); G.set('pState', 'idle'); G.set('px', 40); G.set('pDir', 1); G.set('stamina', 100); G.keys.add('B'); G.tick(); G.keys.delete('B'); G.run(14);
 check('Focus: the roll becomes a fast dash', G.get('px') > 70 && G.get('pState') != 'roll', 'px ' + G.get('px'));
+G.set('armourOn', true); G.set('pState', 'idle'); G.set('px', 40); G.set('stamina', 100); G.keys.add('B'); G.tick(); G.keys.delete('B'); G.tick();
+check('...a dash, not a roll - in the samurai armour too', G.get('ksDash').indexOf(G.get('armoured')(G.get('kDash')[G.get('loadout')])) >= 0 && G.get('pState') == 'roll' && !G.get('kRoll').some(im => G.get('armoured')(im) === G.get('knight').image));
+G.run(14); G.set('armourOn', false);
 G.set('amulet', 0);
 // the Rusted Dagger
 G.get('goToArea(19)'); G.set('eAlive[13]', 0); G.set('pState', 'idle'); G.set('px', 40); G.set('pDir', 1); G.set('loadout', 0); G.set('souls', 0); G.run(2);

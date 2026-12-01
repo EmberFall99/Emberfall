@@ -292,3 +292,23 @@ function cloaked(im: Image): Image {
 function isFrozen(): boolean {
     return pState == "frozen"
 }
+// the Focus dash leaves a fading shadow of you behind
+let ghostSrc: Image[] = []
+let ghostDst: Image[] = []
+function dashGhost() {
+    let src = knight.image
+    let k = ghostSrc.indexOf(src)
+    if (k < 0) {
+        let g = src.clone()
+        for (let c = 1; c <= 14; c++) {
+            g.replace(c, 12)
+        }
+        ghostSrc.push(src)
+        ghostDst.push(g)
+        k = ghostSrc.length - 1
+    }
+    let gh = sprites.create(ghostDst[k], SpriteKind.Smoulder)
+    gh.setPosition(knight.x, knight.y)
+    gh.z = 9
+    gh.lifespan = 120
+}

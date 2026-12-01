@@ -77,7 +77,6 @@ function hitEnemy(i: number, dmg: number, heavy: boolean, fromX: number): boolea
         eState[i] = "dying"
         eFrame[i] = 0
         souls += eSouls[i]
-        info.setScore(souls)
         s.startEffect(effects.disintegrate, 500)
         if (eType[i] == "knight" && !(hasShield) && !(shieldDropped)) {
             // the skeleton knight drops its shield

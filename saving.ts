@@ -104,5 +104,4 @@ function loadGame() {
             keyRingItem.bottom = GROUND
         }
     }
-    info.setScore(souls)
 }

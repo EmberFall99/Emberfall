@@ -69,7 +69,6 @@ function buyStat(stat: number) {
         return
     }
     souls += 0 - cost
-    info.setScore(souls)
     totalLv += 1
     if (stat == 0) {
         lvSta += 1

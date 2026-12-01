@@ -243,7 +243,6 @@ function updateScenery() {
     if (gameState == "play" && stainSouls > 0 && area == stainArea && Math.abs(px - stainX) < 7 && Math.abs(py - stainH) < 7) {
         souls += stainSouls
         stainSouls = 0
-        info.setScore(souls)
         music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
     }
 }
@@ -288,6 +287,13 @@ function drawHud() {
         }
     }
     hud.setFlag(SpriteFlag.Invisible, gameState == "title")
+    embersHud.setFlag(SpriteFlag.Invisible, gameState == "title")
+    let eh = embersHud.image
+    eh.fill(0)
+    let et = "" + souls
+    let ex = 59 - et.length * 6
+    eh.print(et, ex + 1, 1, 15)
+    eh.print(et, ex, 0, 5)
     weaponIcon.setImage(icons[itemIcon[loadout]])
     weaponIcon.setFlag(SpriteFlag.Invisible, gameState == "title")
     keyIcon.setFlag(SpriteFlag.Invisible, !(hasKey) || gameState == "title")

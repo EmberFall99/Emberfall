@@ -182,3 +182,15 @@ def talisman_pickup():
     g.rect(-2, -5, 2, -1, '9'); g.set(0, -3, '8'); g.set(-1, -4, '8'); g.set(1, -4, '8'); g.set(-2, -6, 'd'); g.set(2, -6, 'd')
     g.outline()
     return g
+
+# ---------------------------------------------------------------- the Focus Amulet's dash (v0.11.2)
+# not a roll: low and flat out, weapon trailing, speed lines behind. One frame per weapon; it follows Q.SAMURAI.
+def dash_frame(weapon):
+    def streaks(g):
+        for y in (-15, -11, -7, -3):
+            g.line((-14, y), (-7, y), '9')
+    kw = dict(lean=5, crouch=3, arm=-170, sword=-175, back_arm=-160, legs=((7, 0), (-7, 0)), fx=streaks)
+    if weapon == 'katana':
+        return Q.knight('katana', sheathed=True, **kw)
+    return Q.knight(weapon, **kw)
+DASH_WEAPONS = ('sword', 'shield', 'bow', 'katana', 'dagger')

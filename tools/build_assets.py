@@ -162,7 +162,9 @@ single('samuraiImg', 'samuraiKneeling', F.samurai_kneeling())
 array('kOffer', [('knightOffering' + LN[i], f) for i, f in enumerate(F.offering_frames())])
 # ---- the knight in the Indentured General's Armour: a full second set of frames, mirroring the normal ones
 # (armour.ts swaps each normal frame for its samurai twin while the armour is on)
+array('kDash', [('knightDash' + w.title(), C.dash_frame(w)) for w in C.DASH_WEAPONS])
 Q.SAMURAI = True
+array('ksDash', [('samuraiDash' + w.title(), C.dash_frame(w)) for w in C.DASH_WEAPONS])
 LOS = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames()]
 SOFFER = F.offering_frames()
 Q.SAMURAI = False

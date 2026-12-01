@@ -249,7 +249,6 @@ function die() {
     stainX = px
     stainH = supportAt(px, py)
     souls = 0
-    info.setScore(0)
     music.stopAllSounds()
     curMusic = ""
     music.play(music.melodyPlayable(music.wawawawaa), music.PlaybackMode.InBackground)

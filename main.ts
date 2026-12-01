@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.11.1"
+let VERSION = "v0.11.2"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {
@@ -158,6 +158,11 @@ knight.z = 10
 let hud = sprites.create(image.create(104, 24), SpriteKind.Scenery)
 hud.setPosition(53, 13)
 hud.z = 100
+// your embers, top right. Drawn by hand every frame: MakeCode's own score counter belongs to whichever scene
+// was showing when it was set, so spending in the bonfire or shop menus left the old number on screen.
+let embersHud = sprites.create(image.create(60, 9), SpriteKind.Scenery)
+embersHud.setPosition(129, 6)
+embersHud.z = 100
 let weaponIcon = sprites.create(icons[0], SpriteKind.Scenery)
 weaponIcon.setPosition(40, 19)
 weaponIcon.z = 100
@@ -301,6 +306,5 @@ if (saved && titleSel == 0) {
     settings.writeNumber("ef_saved", 0)
     playIntro()
     pauseUntil(() => !(controller.A.isPressed()))
-    info.setScore(0)
     startNewGame()
 }

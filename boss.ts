@@ -13,7 +13,6 @@ function damageBoss(dmg: number) {
         music.play(music.melodyPlayable(music.bigCrash), music.PlaybackMode.InBackground)
         boss.startEffect(effects.ashes, 2500)
         souls += 2000
-        info.setScore(souls)
         showBanner(bnFelled, 150)
         saveGame()
     } else if (bPhase == 1 && bossHP <= 140) {

@@ -53,7 +53,6 @@ function openShop() {
             music.play(music.melodyPlayable(music.buzzer), music.PlaybackMode.InBackground)
         } else {
             souls += 0 - AMULET_PRICE
-            info.setScore(souls)
             let got = shopAmulet[shopSel]
             if (got == 2) {
                 hasStalwart = true

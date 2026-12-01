@@ -341,7 +341,6 @@ function startAction() {
             vy = jumpPower()
             stamina += -10
             stamDelay = 20
-            music.play(music.melodyPlayable(music.jumpUp), music.PlaybackMode.InBackground)
         }
         buf = ""
     }
@@ -467,11 +466,14 @@ function doAction() {
         }
     }
     if (pState == "roll" && amulet == 3) {
-        // Focus Amulet: a much faster dash, with the same invincible frames
-        if (pFrame < 10) {
-            px += pDir * 3.8
+        // Focus Amulet: not a roll but a dash - flat out, twice the speed, with the same invincible frames
+        if (pFrame < 8) {
+            px += pDir * 5
+            if (pFrame % 2 == 0) {
+                dashGhost()
+            }
         }
-        if (pFrame > 13) {
+        if (pFrame > 11) {
             pState = "idle"
         }
     } else if (pState == "roll" && armourOn) {
@@ -752,6 +754,8 @@ function animateKnight() {
         im = kDraw
     } else if (pState == "shoot" || pState == "loose") {
         im = kLoose
+    } else if (pState == "roll" && amulet == 3) {
+        im = kDash[loadout]
     } else if (pState == "roll") {
         im = kRoll[Math.idiv(pFrame, 4) % 4]
     } else if (pState == "climb") {
