@@ -1053,10 +1053,17 @@ function ghostDagger() {
 }
 
 // how much a Cordial heals (the Brewer's Amulet spices it up: half as much again)
+// Attunement: levels 1-2 add a Cordial (3 -> 5). Levels 3-10 make each one heal more:
+// 45 (to level 2) -> 65 (4) -> 85 (6) -> 100, a full starting bar (8) -> 220, a full max-Constitution bar (10)
+let ATT_HEAL = [45, 45, 45, 55, 65, 75, 85, 93, 100, 160, 220]
+function cordialCount(): number {
+    return 3 + Math.min(lvAtt, 2)
+}
 function cordialHeal(): number {
-    let heal = 45
+    let heal = ATT_HEAL[Math.min(lvAtt, 10)]
     if (amulet == 4) {
-        heal = 68
+        // Brewer's: half as much again
+        heal = Math.round(heal * 1.5)
     }
     if (armourOn) {
         // the armour halves healing too

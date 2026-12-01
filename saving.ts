@@ -45,7 +45,7 @@ function loadGame() {
     totalLv = lvSta + lvCon + lvStr + lvDex + lvAtt
     maxSta = 100 + 10 * lvSta
     maxHP = 100 + 12 * lvCon
-    maxCordials = 3 + lvAtt
+    maxCordials = cordialCount()
     let fl2 = settings.readNumberArray("ef_flags")
     hasShield = fl2[0] == 1
     hasBow = fl2[1] == 1

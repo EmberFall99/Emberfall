@@ -599,5 +599,20 @@ function inFolke(Gx) {
   check('...and doesn\'t just keep rolling: he fights (or drinks)', attacked, rolls + ' rolls');
 }
 
+// ---- the Attunement rework
+{
+  const A = load(JSON.parse(JSON.stringify(G.store)));
+  A.set('amulet', 0); A.set('armourOn', false);
+  const at = (lv) => { A.set('lvAtt', lv); return [A.get('cordialCount()'), A.get('cordialHeal()')]; };
+  check('Attunement 1-2: a Cordial each (3 -> 5), same heal', at(0).join() == '3,45' && at(1).join() == '4,45' && at(2).join() == '5,45');
+  check('...3-10: they heal more - 65 at 4, 85 at 6, a full bar at 8, 220 at 10', at(4).join() == '5,65' && at(6).join() == '5,85' && at(8).join() == '5,100' && at(10).join() == '5,220');
+  A.set('lvAtt', 8); A.set('amulet', 4); const brew = A.get('cordialHeal()'); A.set('amulet', 0); A.set('armourOn', true); const arm = A.get('cordialHeal()'); A.set('armourOn', false);
+  check('...Brewer\'s still adds half again, the armour still halves it', brew == 150 && arm == 50);
+  A.set('totalLv', 10); A.set('lvAtt', 1); const c1 = A.get('statCost(4)'); A.set('lvAtt', 2); const c2 = A.get('statCost(4)');
+  check('...the first two levels cost double, the rest triple; it caps at 10', c1 == 1200 && c2 == 1800 && (A.set('lvAtt', 10), A.get('statMaxed(4)')) && !(A.set('lvAtt', 9), A.get('statMaxed(4)')));
+  const sv = JSON.parse(JSON.stringify(G.store)); sv.ef_stats[4] = 6;
+  check('...a save at Attunement 6 loads with 5 Cordials', load(sv).get('maxCordials') == 5);
+}
+
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');
 process.exit(failures ? 1 : 0);

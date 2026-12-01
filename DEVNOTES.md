@@ -359,9 +359,9 @@ The menu gains an armour page.
   Strength-based, also scales with **Attunement**. Combo: two cleaving swings and a big thrust. Special (hold): spend a
   Cordial to slam the ground and freeze enemies around you; roll to cancel during the wind-up (no Cordial used if
   cancelled or interrupted). Killing an enemy with the slam gives the Cordial back (one per slam).
-- **Attunement rework:** start with 3 Cordials; levels 1–2 add a Cordial each (to 5); levels 3–10 instead make each
-  Cordial heal more – about 45 → 65 (4) → 85 (6) → 100 = a full base bar (8) → 220 = a full max-Constitution bar (10).
-  Expensive (levels 3–10 cost triple). Brewer's still adds half again; the armour halves it.
+- **Attunement rework** *(done, v0.11.3)*: `cordialCount()` = 3 + min(lvAtt, 2); `ATT_HEAL[lvAtt]` =
+  45,45,45,55,65,75,85,93,100,160,220 (full base bar at 8, full max-Constitution bar at 10). Levels 1–2 cost double,
+  3–10 triple; caps at 10. Brewer's ×1.5 (rounded); the armour halves it.
 
 ### Later
 - Glargon at the top of the mountain (the glass of wine). A way back to earlier areas later (like Dark Souls' crow).
@@ -369,6 +369,11 @@ The menu gains an armour page.
 - The foot of the mountain, and Glargon at the top (the glass of wine). Maybe reuse the horn.
 
 ### Balance pass *(v0.11.1, from Charlie's playtest)*
+v0.11.2: the embers counter is our own HUD sprite (`embersHud`) – `info.setScore` was per-scene, so spending in the
+pushed bonfire/shop menus left the old number showing; never use `info.setScore` again. The Focus dash has its own
+pose per weapon (`kDash`/`ksDash`, `pixrig8.dash_frame`), 5 px/tick for 8 ticks, done at 11, with afterimages
+(`dashGhost`). No jump sound.
+
 Str/Dex cap 30 with the front-loaded curve and dearer levels; bow scales at 0.8; weapon requirements in the menu;
 "Souls" → "Embers" in the bonfire menu and shop; armour walk +50% (and a longer roll). Bandits shot from range
 dodge *forward* (`dodgeIn`, untouchable, stops ~26px short), don't slip back after a ranged hit from afar, and rush

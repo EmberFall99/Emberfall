@@ -5,9 +5,11 @@ function levelCost(): number {
     return 100 + 50 * totalLv + 4 * past * past
 }
 function statCost(stat: number): number {
-    // attunement (extra Cordials) costs double
-    if (stat == 4) {
+    // attunement: the first two levels (extra Cordials) cost double; the rest (stronger Cordials) triple
+    if (stat == 4 && lvAtt < 2) {
         return levelCost() * 2
+    } else if (stat == 4) {
+        return levelCost() * 3
     }
     return levelCost()
 }
@@ -25,10 +27,8 @@ function statLevel(stat: number): number {
 }
 let STAT_CAP = 30
 function statMaxed(stat: number): boolean {
-    // attunement is capped at 5 Cordials (2 levels) for now; Strength and Dexterity at 30; the rest at 10
-    if (stat == 4) {
-        return lvAtt >= 2
-    } else if (stat == 2 || stat == 3) {
+    // Strength and Dexterity cap at 30; the rest (Attunement included) at 10
+    if (stat == 2 || stat == 3) {
         return statLevel(stat) >= STAT_CAP
     }
     return statLevel(stat) >= 10
@@ -84,7 +84,7 @@ function buyStat(stat: number) {
         lvDex += 1
     } else {
         lvAtt += 1
-        maxCordials = 3 + lvAtt
+        maxCordials = cordialCount()
         cordials = maxCordials
     }
     music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)
@@ -183,7 +183,11 @@ function drawLevelMenu() {
         }
     }
     if (lvSel < 5) {
-        m2.print(statInfo[lvSel], 6, 94, 13)
+        if (lvSel == 4 && lvAtt >= 2) {
+            m2.print("Cordials heal more", 6, 94, 13)
+        } else {
+            m2.print(statInfo[lvSel], 6, 94, 13)
+        }
     } else {
         m2.print("A: buy   B: leave", 6, 94, 13)
     }
