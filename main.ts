@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.11.3"
+let VERSION = "v0.11.4"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {
@@ -100,6 +100,10 @@ for (let ib2 = 0; ib2 <= ICE - 1; ib2++) {
     ibs.z = 6
     ibSpr.push(ibs)
 }
+let hearth = sprites.create(hearthImgs[0], SpriteKind.Scenery)
+hearth.setFlag(SpriteFlag.Invisible, true)
+let woman = sprites.create(womanImgs[0], SpriteKind.Scenery)
+woman.setFlag(SpriteFlag.Invisible, true)
 let talismanItem = sprites.create(talismanImg, SpriteKind.Scenery)
 talismanItem.setFlag(SpriteFlag.Invisible, true)
 let hornItem = sprites.create(hornImg, SpriteKind.Scenery)

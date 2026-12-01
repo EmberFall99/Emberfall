@@ -117,6 +117,8 @@ function goToArea(n: number) {
         scene.setBackgroundImage(bgCult)
     } else if (area == 32) {
         scene.setBackgroundImage(bgSquare)
+    } else if (area == 33) {
+        scene.setBackgroundImage(bgHallInside)
     } else if (area == 25) {
         scene.setBackgroundImage(bgCrypt1)
     } else if (area == 26) {
@@ -265,6 +267,9 @@ function musicFor(): string {
     } else if (redHandActive()) {
         return "redhand"
     } else if (dragonT >= 0) {
+        return "silence"
+    } else if (area == 33) {
+        // inside the warded room: just the fire
         return "silence"
     } else if ((area == 29 || area == 30) && dragonDone || area == 31 || area == 32) {
         return "wind"

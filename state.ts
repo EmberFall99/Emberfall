@@ -274,3 +274,7 @@ for (let ii = 0; ii <= ICE - 1; ii++) {
     ibVy.push(0)
     ibFloor.push(0)
 }
+// area 33: inside the cult hall - a warded room, a woman huddled by her fire (pixrig8.py)
+let HALL_DOOR_X = 71
+let HEARTH_X = 90
+let WOMAN_X = 106

@@ -194,3 +194,90 @@ def dash_frame(weapon):
         return Q.knight('katana', sheathed=True, **kw)
     return Q.knight(weapon, **kw)
 DASH_WEAPONS = ('sword', 'shield', 'bow', 'katana', 'dagger')
+
+# ---------------------------------------------------------------- inside the cult hall: the warded room (area 33)
+HALL_DOOR_X = 71            # the hall's doorway in the street (area 31)
+HEARTH_X = 90               # her little fire
+WOMAN_X = 106
+
+def bg_hall_inside():
+    g = bg_base(lambda y: 'c')
+    r = random.Random(331)
+    # stone walls, frost creeping in from the edges
+    for y in range(0, GROUND):
+        for x in range(160):
+            row = y // 6
+            joint = y % 6 == 0 or (x + (6 if row % 2 else 0)) % 12 == 0
+            g.p[y][x] = 'f' if joint else ('c' if (x * 7 + y * 3) % 11 else 'b')
+            edge = min(x, 159 - x, y)
+            if edge < 7 and r.random() < (7 - edge) / 16:
+                g.p[y][x] = '9' if r.random() < .6 else '1'
+    # the dragon cult's banners hang in here too
+    cult_banner(g, 36, 14, 30); cult_banner(g, 136, 14, 30)
+    # the way out, back to the street (left)
+    for y in range(GROUND - 24, GROUND):
+        for x in range(2, 16): g.p[y][x] = 'f' if x > 3 else 'b'
+    # a stone floor
+    for y in range(GROUND, 120):
+        for x in range(160):
+            g.p[y][x] = 'b' if (x // 8 + y // 4) % 2 else 'c'
+    for x in range(160): g.p[GROUND][x] = 'd'
+    # her warding circle, faint runes on the floor round the fire
+    for a in range(0, 360, 12):
+        x = int(HEARTH_X + 8 + 34 * math.cos(math.radians(a)))
+        y = int(GROUND + 7 + 5 * math.sin(math.radians(a)))
+        if 0 <= x < 160 and GROUND < y < 120: g.p[y][x] = 'a'
+    for k in range(-26, 44, 9):
+        x = HEARTH_X + 8 + k
+        if 0 <= x < 160: g.p[GROUND + 7][x] = 'a'
+    return g
+
+def hearth_frames():
+    out = []
+    for k in range(3):
+        g = G(16, 14, 8, 13)
+        g.line((-6, 0), (5, -1), 'e'); g.line((-5, -1), (6, 0), 'e')      # crossed logs
+        r = random.Random(40 + k)
+        for y in range(-11, -1):
+            w = max(0, int((y + 12) * 0.5)) + r.randint(-1, 1)
+            for x in range(-w, w + 1):
+                g.set(x + r.randint(-1, 1) * (y < -6), y, '5' if abs(x) < w - 1 and y > -6 else ('4' if abs(x) < w else '2'))
+        g.outline()
+        out.append(g)
+    return out
+
+def woman_frames():
+    """huddled on the floor by her fire, a heavy hooded cloak, hands out to the warmth. Faces left (the fire)."""
+    out = []
+    for k in range(2):
+        g = G(24, 22, 12, 21)
+        s = k     # a shiver
+        # the cloak, pooled round her
+        g.poly([(-7, 0), (8, 0), (6, -9 + s), (-3, -10 + s)], 'a')
+        g.line((-7, 0), (8, 0), 'c')
+        g.line((1, -9 + s), (3, 0), 'c')
+        # knees drawn up under it
+        g.poly([(-6, -1), (-2, -7 + s), (1, -5 + s), (-1, -1)], 'b')
+        # hood, face in profile turned to the fire
+        hx, hy = -2, -13 + s
+        g.rect(hx - 1, hy - 3, hx + 4, hy + 2, 'a')
+        g.rect(hx - 1, hy - 1, hx + 1, hy + 1, 'd')      # face
+        g.set(hx - 1, hy - 1, 'f')                        # eye
+        g.set(hx - 2, hy + 1, 'd')                        # nose/lip
+        g.line((hx + 1, hy - 3), (hx + 4, hy - 1), 'c')
+        g.line((hx + 2, hy + 2), (hx + 5, hy + 4), '4')   # a strand of red hair from the hood
+        # hands held out to the fire
+        g.line((-1, -7 + s), (-6, -8 + s), 'a')
+        g.set(-7, -8 + s, 'd'); g.set(-7, -9 + s, 'd')
+        g.outline()
+        out.append(g)
+    return out
+
+def breath_frames():
+    out = []
+    for k in range(3):
+        g = G(8, 6, 4, 3)
+        for (x, y) in [((-1, 0), (0, 0), (1, 0), (0, -1)), ((-2, 0), (-1, -1), (1, -1), (2, 0), (0, 0)), ((-2, -1), (2, -1), (0, -2), (-1, 1), (1, 1))][k]:
+            g.set(x, y, '1' if k < 2 else '9')
+        out.append(g)
+    return out

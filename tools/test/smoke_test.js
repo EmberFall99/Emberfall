@@ -523,6 +523,23 @@ function inFolke(Gx) {
   check('the frozen square: a bonfire and your friend', C.get('area') == 32 && C.get('hasBonfire()') && !C.get('friend').flags.inv && C.get('eArea').indexOf(32) < 0);
   C.set('px', 120); C.set('pState', 'idle'); C.run(20, ['right']);
   check('the door to the cult\'s master is sealed with ice', C.get('px') <= C.get('CULT_DOOR_X') && !C.get('lockedPrompt').flags.inv);
+  // the warded room inside the hall: a woman by her fire
+  {
+    const H = load(JSON.parse(JSON.stringify(C.store)));
+    H.get('goToArea(31)'); H.set('gameState', 'play'); H.keys.delete('A'); H.set('waitRelease', false); H.set('aHeld', 0);
+    H.get('eAlive[36] = 0'); H.get('eAlive[37] = 0'); H.get('eAlive[38] = 0');
+    H.set('px', H.get('HALL_DOOR_X')); H.set('py', 0); H.set('pState', 'idle'); H.run(3);
+    check('the hall door: Enter', H.get('talkTarget') == 'enter');
+    H.keys.add('A'); H.tick(); H.keys.delete('A'); H.run(4);
+    check('...inside, a woman huddled by her fire', H.get('area') == 33 && !H.get('woman').flags.inv && !H.get('hearth').flags.inv);
+    H.set('waitRelease', false); H.set('aHeld', 0); H.set('px', H.get('WOMAN_X') - 20); H.run(3);
+    H.printed.length = 0; H.keys.add('A'); H.tick(); H.keys.delete('A'); H.run(30);
+    check('..."How did you get in here? I cast a warding spell..."', H.get('talkTarget') == 'woman' || H.printed.some(t => t.indexOf('warding') >= 0));
+    check('...the Frost Dragon Cee\'El Thar', H.printed.some(t => t.indexOf("Cee'El") >= 0) && H.get('gameState') == 'play');
+    H.set('pState', 'idle'); H.run(80, ['left']);
+    check('...and back out into the street, at the door', H.get('area') == 31 && Math.abs(H.get('px') - H.get('HALL_DOOR_X')) < 40);
+    check('the talisman\'s description', H.get('TALISMAN_DESC') == 'This magical key bears the mark of the Frost Dragon.');
+  }
   const S0 = JSON.parse(JSON.stringify(C.store));
   // accept
   const tap = (Gx, k) => { Gx.keys.add(k); Gx.tick(); Gx.keys.delete(k); Gx.run(2); };

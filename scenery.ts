@@ -112,6 +112,10 @@ function updateScenery() {
             talkTarget = "friend"
         } else if (friendInSquare() && Math.abs(px - FRIEND_FOLKE_X) < 18) {
             talkTarget = "friend2"
+        } else if (area == 31 && py == 0 && Math.abs(px - HALL_DOOR_X) < 8) {
+            talkTarget = "enter"
+        } else if (area == 33 && Math.abs(px - WOMAN_X) < 26) {
+            talkTarget = "woman"
         }
     }
     talkPrompt.setFlag(SpriteFlag.Invisible, talkTarget == "")
@@ -123,7 +127,10 @@ function updateScenery() {
         talkPrompt.setPosition(note.x, 86)
     } else if (talkTarget == "enter") {
         talkPrompt.setImage(txtEnter)
-        talkPrompt.setPosition(DOOR_X, GROUND - 36)
+        talkPrompt.setPosition(area == 31 ? HALL_DOOR_X : DOOR_X, GROUND - 36)
+    } else if (talkTarget == "woman") {
+        talkPrompt.setImage(txtTalk)
+        talkPrompt.setPosition(WOMAN_X, GROUND - 32)
     } else if (talkTarget == "armour") {
         talkPrompt.setImage(txtEquipArmour)
         talkPrompt.setPosition(80, GROUND - 40)
@@ -152,6 +159,25 @@ function updateScenery() {
     } else if (talkTarget == "friend2") {
         talkPrompt.setImage(txtTalk)
         talkPrompt.setPosition(FRIEND_FOLKE_X, GROUND - 32)
+    }
+    // the woman in the warded room, huddled by her fire, her breath clouding in the cold
+    hearth.setFlag(SpriteFlag.Invisible, area != 33)
+    woman.setFlag(SpriteFlag.Invisible, area != 33)
+    if (area == 33) {
+        hearth.setImage(hearthImgs[Math.idiv(animT, 4) % 3])
+        hearth.x = HEARTH_X
+        hearth.bottom = GROUND + 2
+        woman.setImage(womanImgs[Math.idiv(animT, 9) % 2])
+        woman.x = WOMAN_X
+        woman.bottom = GROUND
+        if (animT % 45 == 0) {
+            let puff = sprites.create(breathImgs[Math.idiv(animT, 45) % 2], SpriteKind.Smoulder)
+            puff.setPosition(WOMAN_X - 12, GROUND - 15)
+            puff.vx = -6
+            puff.vy = -5
+            puff.lifespan = 900
+            puff.z = 8
+        }
     }
     // the cult talisman, at the far end of the hall roof
     talismanItem.setFlag(SpriteFlag.Invisible, !(area == 31 && !(hasTalisman)))

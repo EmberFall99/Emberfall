@@ -3,6 +3,8 @@ let G1 = "Good heavens. Is that - a kindling? No, something else. Where did you 
 let G2 = "Much better. What a state it is around here. You know, for the longest time there was a horrible smell. Anyway, you wouldn't want to stay much longer around here. Come. We'll go together."
 let BANDIT1 = "You're late. I'd tell you how long I've been waiting here for you, but I can't remember. Did you find Glargon? Good. It's best we make our way there. My legs feel a little numb. We're not Kindlings, brother. We are destined for more. Our adventure finally begins. I will stick to the shadows. You brave the beaten path."
 // Folkewood, by the bonfire in the square (Charlie's words). The dagger lines only if you carry the Rusted Dagger.
+// the woman in the warded room (Charlie's words) - and nothing else
+let WOMAN_LINE = "How did you get in here? I cast a warding spell. Oh, you must be... No... Never mind. At least you're not one of those forsaken cultists. They worship the beast. The great Frost Dragon Cee'El Thar. Madness, they've been driven to madness."
 let BANDIT3_A = "I told you we were more than Kindlings."
 let BANDIT3_DAGGER = "That dagger was once used to slay my men. But it is rightfully ours."
 let BANDIT3_B = "The fingers of the red hand owe their success to the Shadowed Men, before they betrayed us. And we owe you an honorary membership."
@@ -132,6 +134,11 @@ function startScene(target: string) {
             banditTreeScene()
         } else if (target == "friend2") {
             banditSquareScene()
+        } else if (target == "woman") {
+            pDir = 1
+            say("???", WOMAN_LINE)
+            gameState = "play"
+            waitRelease = true
         } else if (target == "horn") {
             hornScene()
         } else if (target == "armour") {

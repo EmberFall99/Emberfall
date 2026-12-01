@@ -157,6 +157,9 @@ for var, name, key in [('cwIdle', 'cultWarriorIdle', 'idle'), ('cwWindup1', 'cul
 anim('cwWalk', 'cultWarriorWalk', [CW['walk1'], CW['walk2']], 220)
 anim('iceballImgs', 'iceBall', C.iceball_frames(), 100)
 single('talismanImg', 'cultTalisman', C.talisman_pickup())
+anim('hearthImgs', 'wardedHearth', C.hearth_frames(), 120)
+anim('womanImgs', 'wardedWoman', C.woman_frames(), 300)
+anim('breathImgs', 'coldBreath', C.breath_frames(), 200)
 # ---- the Indentured General's Armour
 single('samuraiImg', 'samuraiKneeling', F.samurai_kneeling())
 array('kOffer', [('knightOffering' + LN[i], f) for i, f in enumerate(F.offering_frames())])
@@ -225,7 +228,8 @@ for var, name, g in [('bgField', 'bgFrostbittenField', Z.bg_battlefield()), ('bg
                      ('bgThrone', 'bgRedHandThrone', X.bg_throne_with_poles()), ('bgCamp3Open', 'bgCampApproachOpen', X.bg_camp3_open()),
                      ('bgFolkeRoad', 'bgFolkewoodRoad', F.bg_folke_road()), ('bgFolke', 'bgFolkewoodStreet', F.bg_folke_street()),
                      ('bgFolkeFrozen', 'bgFolkewoodStreetFrozen', F.bg_folke_street(frozen=True)),
-                     ('bgCult', 'bgFolkewoodCultHall', C.bg_cult_street()), ('bgSquare', 'bgFolkewoodSquare', C.bg_cult_square())]:
+                     ('bgCult', 'bgFolkewoodCultHall', C.bg_cult_street()), ('bgSquare', 'bgFolkewoodSquare', C.bg_cult_square()),
+                     ('bgHallInside', 'bgFolkewoodWardedRoom', C.bg_hall_inside())]:
     single(var, name, g)
 # ---- text
 for var, name, g in [

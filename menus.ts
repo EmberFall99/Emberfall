@@ -231,7 +231,7 @@ let amuletDesc = ["",
     "Focuses the wearer's spatial awareness, boosting their speed. Makes reading at night difficult.",
     "Spices the Cordial in your flask, increasing its efficacy and improving its flavour."]
 // placeholder - Charlie to write the real one
-let TALISMAN_DESC = "Horn and ice: the dragon cult's mark. It opens a door."
+let TALISMAN_DESC = "This magical key bears the mark of the Frost Dragon."
 let HORN_DESC = "A battle horn, taken from a mountain goat. It looks dusty inside."
 // (wrapText() lives in story.ts - the dialogue box uses it too)
 function printLines(t: string, y: number, col: number) {

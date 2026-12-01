@@ -700,6 +700,13 @@ function physics() {
         } else if (walkingLeft && (area == 10 || area == 12 || area == 14)) {
             // out of the door you came in by
             leaveBuilding()
+        } else if (walkingLeft && area == 33) {
+            // back out into the cultists' street
+            goToArea(31)
+            px = HALL_DOOR_X
+            py = 0
+            pDir = -1
+            pState = "idle"
         } else {
             px = 4
         }
@@ -812,7 +819,12 @@ function animateKnight() {
 function enterBuilding() {
     waitRelease = true
     music.play(music.melodyPlayable(music.footstep), music.PlaybackMode.InBackground)
-    goToArea(area + 1)
+    if (area == 31) {
+        // through her ward and into the cult hall
+        goToArea(33)
+    } else {
+        goToArea(area + 1)
+    }
     px = 22
     py = 0
     pDir = 1

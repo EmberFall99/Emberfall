@@ -311,6 +311,10 @@ master's door sealed in ice (you're stopped at `CULT_DOOR_X` 130 with "LOCKED" �
 His speech → `choose()` (options now split on "|", one line each) → accept = `shadowCloak`: the cape goes black
 (`cloaked()`, 2 → 15, cached, applied after `armoured()`), with his A or B reply, then he fades out (`friendFolkeDone`).
 
+v0.11.4: **the warded room** (area 33) – Enter at the hall's doorway in the street (`HALL_DOOR_X` 71); a woman huddled
+by her fire (`WOMAN_X` 106, `HEARTH_X` 90), breath clouding every 45 ticks; she says Charlie's one line (`WOMAN_LINE`,
+"???"), nothing else. Silence (just the fire). Walk out left to the street. Talisman description is Charlie's now.
+
 ### Folkewood, part two – as agreed (built above)
 - Through the frozen street: a section where **cultists on a rooftop** throw ice balls down at you, and a **cultist
   warrior** on the ground whose successive hits freeze you (a **frost meter**, like Dark Souls' frostbite: fills with
