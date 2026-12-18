@@ -8,8 +8,8 @@ let WOMAN_LINE = "How did you get in here? I cast a warding spell. Oh, you must 
 let BANDIT3_A = "I told you we were more than Kindlings."
 let BANDIT3_DAGGER = "That dagger was once used to slay my men. But it is rightfully ours."
 let BANDIT3_B = "The fingers of the red hand owe their success to the Shadowed Men, before they betrayed us. And we owe you an honorary membership."
-let BANDIT3_YES = "Take one of our cloaks. Our men are loyal, we watch each other's backs. What's left of us anyway. I'm going to keep pushing on, you rest here and I'll find you at the foot of the mountain. Glargon is waiting."
-let BANDIT3_NO = "No? Well, no matter. You're still one of us in spirit. But you might regret not taking it when we hike that mountain. It's very warm I'll have you know. I'll see you there, old friend. Glargon is waiting."
+let BANDIT3_YES = "Take one of our cloaks. Our men are loyal, we watch each other's backs. What's left of us anyway. I'm going to keep pushing on, you rest here. Meet me at the Farside of Folkewood. Take your time. Glargon is waiting."
+let BANDIT3_NO = "No? Well, no matter. You're still one of us in spirit. But you might regret not taking it. It's mighty windy up there, and it's very warm I'll have you know. Meet me at the Farside of Folkewood, old friend. Glargon is waiting."
 let BANDIT2 = "You've got the farsight amulet I see. Amulets are rare. There's a woman selling them in the shop, but she's asleep on the job. No idea how to wake her. Down the road from here is another village, Folkewood. Crawling with my fallen brothers. I'm going to press on. See you there."
 let NOTE_TEXT = "Fancy a glass of wine? Find me at the top of that mountain. I owe you a drink at least, friend.\n- Glargon Jones"
 // split text into lines that fit the dialogue box ("\n" forces a new line)
