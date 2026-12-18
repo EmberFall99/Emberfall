@@ -549,7 +549,7 @@ check('the breath itself catches all seven bandits, even the one at the far end'
   check('he\'s waiting for you by the fire', C.get('talkTarget') == 'friend2');
   C.set('forceChoice', 1); tap(C, 'A'); C.run(40);
   check('"I told you we were more than Kindlings..." (and the dagger)', C.printed.some(t => t.indexOf('Kindlings.') >= 0) && C.printed.some(t => t.indexOf('dagger') >= 0) && C.printed.some(t => t.indexOf('honorary') >= 0));
-  check('A: Accept - "Take one of our cloaks..."', C.get('shadowCloak') && C.printed.some(t => t.indexOf('Take one') >= 0) && C.printed.some(t => t.indexOf('foot of the') >= 0));
+  check('A: Accept - "Take one of our cloaks..."', C.get('shadowCloak') && C.printed.some(t => t.indexOf('Take one') >= 0) && C.printed.some(t => t.indexOf('Farside') >= 0));
   check('...then he\'s gone', C.get('friendFolkeDone') && C.get('friend').flags.inv && C.get('gameState') == 'play');
   check('...your cape turns black', C.get('cloakDst').indexOf(C.get('knight').image) >= 0 || C.get('cloakDst').some(im => C.get('faced')(im, -1) === C.get('knight').image || C.get('faced')(im, 1) === C.get('knight').image));
   C.set('pState', 'idle'); C.set('invuln', 0); C.set('hp', 100); C.set('pDir', 1);
