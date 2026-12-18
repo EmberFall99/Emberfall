@@ -7,7 +7,7 @@
 // Charlie's words
 let LETTER3_TEXT = "Cee'El Thar will take you to me. I still owe you that glass of wine. Be warned - he's a fast flyer."
 let CEDRIC_A = "Well done. Those pesky cultists don't have the first clue about who the dragons of this world are. They've all lost their minds. Listen, Glargon spoke with me earlier. He needs me on another mission, in the deadlands. I'd love for you to join me, but you're on your own for now... Oh! One more thing! I realised how long it's been. You probably don't remember my name."
-let CEDRIC_B = "I am Cedric. We're friends, believe it or not. Glargon will explain. People used to call me The Shadow of Aerith, but that's a title from a bygone age. I wish you well on your travels."
+let CEDRIC_B = "I am Cedric. We really are friends, believe it or not. Glargon will explain. People used to call me The Shadow of Aerith, but that's a title from a bygone age. I wish you well on your travels."
 let GLARGON_1 = "I'm happy to see you. You probably don't remember me, it's been so long. You were in the prison. I was in the stocks on the battlefield. It's been a mighty long time, old friend. I'm going to give you your memories back now."
 let GLARGON_2 = "You are Cressida, the undying Phoenix of the ninth order. From the embers of the slain, you are reborn."
 
