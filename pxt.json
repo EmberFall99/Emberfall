@@ -1,7 +1,7 @@
 {
     "name": "Emberfall",
     "version": "0.1.0",
-    "description": "A souls-like made in MakeCode Arcade",
+    "description": "Made in MakeCode Arcade",
     "dependencies": {
         "device": "*"
     },
@@ -26,16 +26,16 @@
         "dragon.ts",
         "armour.ts",
         "cult.ts",
-        "sacrifice.ts",
-        "glaive.ts",
         "saving.ts",
         "main.ts",
         "README.md",
-        "music.ts"
+        "music.ts",
+        "sacrifice.ts",
+        "glaive.ts"
     ],
     "testFiles": [],
     "targetVersions": {
-        "target": "4.1.32",
+        "target": "4.1.34",
         "targetId": "arcade"
     },
     "supportedTargets": [
