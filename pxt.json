@@ -1,5 +1,5 @@
 {
-    "name": "Emberfall",
+    "name": "Emberfall - Copy",
     "version": "0.1.0",
     "description": "A souls-like made in MakeCode Arcade",
     "dependencies": {
@@ -36,7 +36,7 @@
     ],
     "testFiles": [],
     "targetVersions": {
-        "target": "4.1.32",
+        "target": "4.1.34",
         "targetId": "arcade"
     },
     "supportedTargets": [
