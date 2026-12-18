@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.12.2"
+let VERSION = "v0.12.3"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {

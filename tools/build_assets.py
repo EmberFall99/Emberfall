@@ -53,13 +53,22 @@ def img(name, g):
     images[name] = grid(g)
     return f'assets.image`{name}`'
 
+# every game variable gets made once: using a name twice silently replaced the first (the dragon's breath, v0.12)
+_used_vars = set()
+def _claim(var):
+    assert var not in _used_vars, 'art variable defined twice: ' + var
+    _used_vars.add(var)
+
 def single(var, name, g):
+    _claim(var)
     code_single[var] = img(name, g)
 
 def array(var, pairs):
+    _claim(var)
     code_array[var] = '[' + ', '.join(img(n, g) for n, g in pairs) + ']'
 
 def anim(var, name, frames, interval=100):
+    _claim(var)
     animations[name] = ([grid(f) for f in frames], interval)
     code_array[var] = f'assets.animation`{name}`'
 
@@ -169,7 +178,7 @@ anim('dragonBreathImgs', 'sacrificeBreath', SAC.breath_frames(), 80)
 single('shardImg', 'sacrificeShard', SAC.armour_shard())
 single('glaiveImg', 'glaivePickup', SAC.glaive_pickup())
 anim('womanImgs', 'wardedWoman', C.woman_frames(), 300)
-anim('breathImgs', 'coldBreath', C.breath_frames(), 200)
+anim('puffImgs', 'coldBreath', C.breath_frames(), 200)
 # ---- the Indentured General's Armour
 single('samuraiImg', 'samuraiKneeling', F.samurai_kneeling())
 array('kOffer', [('knightOffering' + LN[i], f) for i, f in enumerate(F.offering_frames())])

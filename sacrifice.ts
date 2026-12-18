@@ -138,7 +138,7 @@ function sacrificeThink(i: number, dist: number): Image {
         }
         if (scPhase == 3 && animT % 40 == 0) {
             // panting in the freezing cold
-            let puff = sprites.create(breathImgs[1], SpriteKind.Smoulder)
+            let puff = sprites.create(puffImgs[1], SpriteKind.Smoulder)
             puff.setPosition(eX[i] + eDir[i] * 6, GROUND - 46)
             puff.vx = eDir[i] * 8
             puff.vy = -6

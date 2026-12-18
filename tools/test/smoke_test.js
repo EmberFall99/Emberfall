@@ -413,7 +413,8 @@ function inFolke(Gx) {
     R2.tick();
   }
   check('rolling through the breath: you live', rolled && R2.get('gameState') == 'play' && R2.get('dragonDone'));
-  check('the breath itself catches all seven bandits, even the one at the far end', allFrozenByBreath);
+  check('the dragon\'s breath is the dragon\'s breath (not the woman\'s little breath clouds)', G.get('breathImgs')[0] !== G.get('puffImgs')[0] && G.get('breathImgs')[0].width > G.get('puffImgs')[0].width, 'w ' + G.get('breathImgs')[0].width);
+check('the breath itself catches all seven bandits, even the one at the far end', allFrozenByBreath);
 }
 {
   // or get back out through the gate

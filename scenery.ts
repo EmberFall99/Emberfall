@@ -177,7 +177,7 @@ function updateScenery() {
         woman.x = WOMAN_X
         woman.bottom = GROUND
         if (animT % 45 == 0) {
-            let puff = sprites.create(breathImgs[Math.idiv(animT, 45) % 2], SpriteKind.Smoulder)
+            let puff = sprites.create(puffImgs[Math.idiv(animT, 45) % 2], SpriteKind.Smoulder)
             puff.setPosition(WOMAN_X - 12, GROUND - 15)
             puff.vx = -6
             puff.vy = -5
