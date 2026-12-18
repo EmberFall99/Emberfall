@@ -721,6 +721,13 @@ function physics() {
         } else if (walkingLeft && (area == 10 || area == 12 || area == 14)) {
             // out of the door you came in by
             leaveBuilding()
+        } else if (walkingLeft && area == 36) {
+            // back out onto the summit
+            goToArea(35)
+            px = CASTLE_DOOR_X
+            py = 0
+            pDir = -1
+            pState = "idle"
         } else if (walkingLeft && area == 33) {
             // back out into the cultists' street
             goToArea(31)
@@ -823,9 +830,17 @@ function animateKnight() {
         } else {
             im = kHurt[loadout]
         }
+    } else if (pState == "ride") {
+        // clinging on to Cee'El Thar's back
+        im = kJump[loadout]
     }
-    if (armourOn) {
+    if (pState == "unhelm") {
+        // taking the helmet off (these frames are drawn as they are)
+        im = unhelmImgs[unhelmStage]
+    } else if (armourOn) {
         im = armoured(im)
+    } else if (cressida) {
+        im = haired(im)
     }
     if (shadowCloak) {
         im = cloaked(im)
@@ -837,7 +852,7 @@ function animateKnight() {
     knight.x = px
     knight.bottom = GROUND - py
     // flicker while invincible after a hit
-    knight.setFlag(SpriteFlag.Invisible, gameState == "title" || (invuln > 8 && pState != "roll" && invuln % 6 < 3))
+    knight.setFlag(SpriteFlag.Invisible, gameState == "title" || pState == "hidden" || (invuln > 8 && pState != "roll" && invuln % 6 < 3))
 }
 
 // ---------------------------------------------------------------- doors (Ashen Forde)
@@ -847,6 +862,9 @@ function enterBuilding() {
     if (area == 31) {
         // through her ward and into the cult hall
         goToArea(33)
+    } else if (area == 35) {
+        // into Glargon's castle
+        goToArea(36)
     } else {
         goToArea(area + 1)
     }

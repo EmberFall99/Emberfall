@@ -10,7 +10,7 @@ function saveGame() {
     settings.writeNumber("ef_saved", 1)
     // only ever add to the END of these lists, so older saves still load
     settings.writeNumberArray("ef_stats", [lvSta, lvCon, lvStr, lvDex, lvAtt, souls, spawnArea, spawnX, loadout, stainSouls, stainArea, stainX, stainH, amulet])
-    settings.writeNumberArray("ef_flags", [bit(hasShield), bit(hasBow), bit(hasKey), bit(doorOpen), bit(hasCellKey), bit(cellOpen), bit(bossDead), bit(hasKeyRing), bit(gateOpen), bit(glargonFreed), bit(teleported), bit(hasFarsight), bit(banditMet), bit(banditGone), bit(hasKatana), bit(campGateOpen), bit(redHandDead), bit(hasHorn), bit(merchantAwake), bit(hasDagger), bit(hasStalwart), bit(hasFocus), bit(hasBrewer), bit(dragonDone), bit(armourOn), bit(hasTalisman), bit(friendFolkeDone), bit(shadowCloak), bit(cultDoorOpen), bit(sacrificeDead), bit(hasGlaive)])
+    settings.writeNumberArray("ef_flags", [bit(hasShield), bit(hasBow), bit(hasKey), bit(doorOpen), bit(hasCellKey), bit(cellOpen), bit(bossDead), bit(hasKeyRing), bit(gateOpen), bit(glargonFreed), bit(teleported), bit(hasFarsight), bit(banditMet), bit(banditGone), bit(hasKatana), bit(campGateOpen), bit(redHandDead), bit(hasHorn), bit(merchantAwake), bit(hasDagger), bit(hasStalwart), bit(hasFocus), bit(hasBrewer), bit(dragonDone), bit(armourOn), bit(hasTalisman), bit(friendFolkeDone), bit(shadowCloak), bit(cultDoorOpen), bit(sacrificeDead), bit(hasGlaive), bit(skullLit), bit(cedricDone), bit(flownToGlargon), bit(cressida)])
     let vis: number[] = []
     for (let v of visited) {
         vis.push(bit(v))
@@ -95,6 +95,12 @@ function loadGame() {
         cultDoorOpen = fl2[28] == 1
         sacrificeDead = fl2[29] == 1
         hasGlaive = fl2[30] == 1
+    }
+    if (fl2.length > 34) {
+        skullLit = fl2[31] == 1
+        cedricDone = fl2[32] == 1
+        flownToGlargon = fl2[33] == 1
+        cressida = fl2[34] == 1
     }
     maxHP = computeMaxHP()
     let vis2 = settings.readNumberArray("ef_visited")

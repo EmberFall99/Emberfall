@@ -6,6 +6,8 @@ import pixrig as R
 # ---------------------------------------------------------------- knight with loadouts
 # SAMURAI = True draws him in the Indentured General's Armour instead (build_assets makes a full second set)
 SAMURAI = False
+# HAIR = True: helmet off - Cressida, the undying Phoenix of the Ninth Order. Red hair down past the shoulders.
+HAIR = False
 
 def knight(weapon='sword', lean=0, legs=((2, 0), (-2, 0)), knees=None, arm=-60, sword=60, crouch=0, fx=None,
            back_arm=-110, block=False, bow_draw=0, flask=False, sheathed=False):
@@ -56,6 +58,18 @@ def knight(weapon='sword', lean=0, legs=((2, 0), (-2, 0)), knees=None, arm=-60, 
         g.set(hx, hyy - 5, '5')
         g.set(hx - 1, hyy - 6, '5'); g.set(hx - 2, hyy - 7, '5')
         g.set(hx + 1, hyy - 6, '5'); g.set(hx + 2, hyy - 7, '5')
+    elif HAIR:
+        # her face, and long red hair falling down her back
+        g.rect(hx - 1, hyy - 3, hx + 2, hyy, 'd')
+        g.set(hx + 1, hyy - 2, 'f')
+        g.set(hx + 2, hyy, '3')
+        g.line((hx - 2, hyy - 4), (hx + 2, hyy - 4), '4')
+        g.set(hx - 1, hyy - 5, '4'); g.set(hx, hyy - 5, '4'); g.set(hx + 1, hyy - 5, '4')
+        g.line((hx - 2, hyy - 3), (hx - 2, hyy + 4), '4')
+        g.line((hx - 3, hyy - 3), (hx - 4, hyy + 5), '4')
+        g.line((hx - 3, hyy), (hx - 3, hyy + 3), 'e')
+        g.set(hx - 4, hyy + 6, 'e'); g.set(hx - 2, hyy + 5, 'e')
+        g.set(hx - 1, hyy - 3, '4')
     else:
         g.rect(hx - 2, hyy - 4, hx + 2, hyy, '1')
         g.line((hx - 2, hyy - 3), (hx - 2, hyy), 'b')

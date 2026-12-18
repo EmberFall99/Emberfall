@@ -9,7 +9,7 @@ import json, os, sys, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'art'))
-import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, pixrig8 as C, pixrig9 as SAC, textart as T
+import pixrig as R, pixrig2 as Q, pixrig3 as Z, pixrig4 as W, pixrig5 as V, pixrig6 as X, pixrig7 as F, pixrig8 as C, pixrig9 as SAC, pixrig10 as D, textart as T
 
 def grid(g): return g.p if hasattr(g, 'p') else g
 def fit(t, size, font, spacing, room=152):
@@ -167,6 +167,12 @@ anim('cwWalk', 'cultWarriorWalk', [CW['walk1'], CW['walk2']], 220)
 anim('iceballImgs', 'iceBall', C.iceball_frames(), 100)
 single('talismanImg', 'cultTalisman', C.talisman_pickup())
 anim('hearthImgs', 'wardedHearth', C.hearth_frames(), 120)
+# ---- chunk 9: the road to Glargon
+anim('rideImgs', 'ceelTharRide', [D.ride_dragon(k) for k in (0, 1, 2, 1)], 120)
+anim('smallDragonImgs', 'ceelTharFar', [D.small_dragon(k) for k in (0, 1, 2, 1)], 140)
+array('wispImgs', [('cloudWisp%d' % k, D.cloud_wisp(k)) for k in range(2)])
+anim('bookImgs', 'glargonsSpellbook', D.book_frames(), 200)
+array('unhelmImgs', [('cressidaUnhelm%d' % k, f) for k, f in enumerate(D.unhelm_frames())])
 # ---- chunk 8: The Sacrifice, his arena, the Glaive
 SF = SAC.forms()
 for key in ('idle1', 'idle2', 'walk1', 'walk2', 'windup1', 'cleave1', 'windup2', 'cleave2', 'windup3', 'thrust', 'hurt'):
@@ -207,6 +213,29 @@ for var, name, frame in [('ksHeavyUp', 'samuraiHeavyWindup', LOS[0]['heavyup']),
     single(var, name, frame)
 array('ksOffer', [('samuraiOffering' + LN[i], f) for i, f in enumerate(SOFFER)])
 anim('ksClimb', 'samuraiClimb', [LOS[0]['climb1'], LOS[0]['climb2']], 130)
+# ---- Cressida, helmet off (chunk 9): the same full set, with her face and red hair
+Q.HAIR = True
+array('kcDash', [('cressidaDash' + w.title(), C.dash_frame(w)) for w in C.DASH_WEAPONS])
+LOC = [Q.loadout_frames(w) for w in ('sword', 'shield', 'bow')] + [V.katana_frames(), X.dagger_frames(), SAC.glaive_frames()]
+COFFER = F.offering_frames()
+Q.HAIR = False
+for key, var in [('idle1', 'kcIdle1'), ('idle2', 'kcIdle2'), ('jump', 'kcJump'), ('drink', 'kcDrink'), ('hurt', 'kcHurt')]:
+    array(var, [('cressida' + key.capitalize() + LN[i], LOC[i][key]) for i in range(6)])
+for i in range(6):
+    animations['cressidaWalk' + LN[i]] = ([grid(LOC[i][f'walk{n}']) for n in range(1, 5)], 150)
+code_array['kcWalk'] = 'assets.animation`cressidaWalkSword`' + ''.join('.concat(assets.animation`cressidaWalk%s`)' % LN[i] for i in range(1, 6))
+for key, var in [('windup', 'kcWindup'), ('slash', 'kcSlash'), ('windup2', 'kcWindup2'), ('slash2', 'kcSlash2'), ('windup3', 'kcWindup3'), ('thrust', 'kcThrust')]:
+    nm = 'cressida' + key.capitalize()
+    array(var, [(nm + LN[i], LOC[i][key]) for i in range(2)] + [(nm + 'Sword', LOC[0][key]), (nm + 'Katana', LOC[3][key]), (nm + 'Dagger', LOC[4][key]), (nm + 'Glaive', LOC[5][key])])
+for var, name, frame in [('kcHeavyUp', 'cressidaHeavyWindup', LOC[0]['heavyup']), ('kcHeavySlash', 'cressidaHeavy', LOC[0]['heavy']),
+                         ('kcBlock', 'cressidaBlock', LOC[1]['block']), ('kcDraw', 'cressidaBowDraw', LOC[2]['draw']), ('kcLoose', 'cressidaBowLoose', LOC[2]['loose']),
+                         ('kcIai', 'cressidaKatanaSheathedCharge', LOC[3]['iai']), ('kcIaiDash', 'cressidaKatanaDash', LOC[3]['iaiDash']),
+                         ('kcIaiEnd', 'cressidaKatanaDashFinish', LOC[3]['iaiEnd']), ('kcLeapUp', 'cressidaDaggerLeapWindup', LOC[4]['leapUp']),
+                         ('kcLeap', 'cressidaDaggerLeap', LOC[4]['leap']), ('kcSlamUp', 'cressidaGlaiveSlamWindup', LOC[5]['slamUp']),
+                         ('kcSlam', 'cressidaGlaiveSlam', LOC[5]['slam'])]:
+    single(var, name, frame)
+array('kcOffer', [('cressidaOffering' + LN[i], f) for i, f in enumerate(COFFER)])
+anim('kcClimb', 'cressidaClimb', [LOC[0]['climb1'], LOC[0]['climb2']], 130)
 anim('sparkImgs', 'smoulderSpark', X.smoulder_sparks(), 120)
 single('kLeapUp', 'knightDaggerLeapWindup', LO[4]['leapUp'])
 single('kLeap', 'knightDaggerLeap', LO[4]['leap'])
@@ -252,7 +281,9 @@ for var, name, g in [('bgField', 'bgFrostbittenField', Z.bg_battlefield()), ('bg
                      ('bgFolkeFrozen', 'bgFolkewoodStreetFrozen', F.bg_folke_street(frozen=True)),
                      ('bgCult', 'bgFolkewoodCultHall', C.bg_cult_street()), ('bgSquare', 'bgFolkewoodSquare', C.bg_cult_square()),
                      ('bgHallInside', 'bgFolkewoodWardedRoom', C.bg_hall_inside()),
-                     ('bgAltar', 'bgFrostAltar', SAC.bg_altar()), ('bgSquareOpen', 'bgFolkewoodSquareOpen', SAC.bg_square_open())]:
+                     ('bgAltar', 'bgFrostAltar', SAC.bg_altar()), ('bgAltarLit', 'bgFrostAltarLit', D.bg_altar_lit()), ('bgSquareDragon', 'bgFolkewoodSquareDragon', D.bg_square_dragon()),
+                     ('bgStorm', 'bgFlightStorm', D.bg_storm()), ('bgAbove', 'bgFlightAboveClouds', D.bg_above()),
+                     ('bgSummit', 'bgSummit', D.bg_summit()), ('bgCastle', 'bgGlargonsCastle', D.bg_castle_inside()), ('bgSquareOpen', 'bgFolkewoodSquareOpen', SAC.bg_square_open())]:
     single(var, name, g)
 # ---- text
 for var, name, g in [
@@ -263,6 +294,8 @@ for var, name, g in [
     ('txtLocked', 'textLocked', T.text_grid('LOCKED', 8, '2', font=T.SANS)),
     ('txtTalk', 'textTalk', T.text_grid('A: Talk', 8, '5', font=T.SANS)),
     ('txtRead', 'textRead', T.text_grid('A: Read', 8, '5', font=T.SANS)),
+    ('txtPlace', 'textPlace', T.text_grid('A: Place', 8, '5', font=T.SANS)),
+    ('txtHoldA', 'textHoldA', T.text_grid('HOLD A!', 8, '1', font=T.SANS)),
     ('bnField', 'bannerFrostbittenField', banner('THE FROSTBITTEN FIELD', '9')),
     ('bnLake', 'bannerStillLake', banner('THE STILL LAKE', '9')),
     ('bnKeyRing', 'bannerKeyRing', banner('KEY RING ACQUIRED', '5', sub="Heavy iron keys. The Warden's own.")),

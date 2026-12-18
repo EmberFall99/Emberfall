@@ -398,6 +398,26 @@ The menu gains an armour page.
   refunds the Cordial once (`slamID`, `slamRefunded`). Anything it kills sets `glaiveSlain[i]` – crypt skeletons
   stay dead (reset by `setupEnemy`). Description is Charlie's. The blade is a guandao-style broad blade curving forward (`guandao_blade`).
 
+### Chunk 9 – The road to Glargon *(done, v0.13.0)* – `journey.ts`, art in `pixrig10.py`
+- **The skull:** with the Sacrifice dead, "A: Place" at the altar puts the talisman in the great skull's jaws
+  (`skullLit`; `bgAltarLit`; the talisman leaves the key items).
+- **The square:** `bgSquareDragon` – Cee'El Thar's head and neck resting by the bonfire (only his front quarter
+  fits), steam from his nostrils, Glargon's letter (`LETTER_X` 92, `LETTER3_TEXT`). **Cedric** (Charlie's lines,
+  `CEDRIC_A`/`CEDRIC_B`; his name shows as the speaker for the second half) is there if you met him in the church
+  (`cedricInSquare`, `cedricDone`); if you never had the cloak conversation, it runs first and goes straight into his
+  speech. Never met him: no Cedric. BANDIT1's "brother" is now "friend".
+- **The flight** (`flightScene`, area 37, `inFlight` hides the HUD): ~5s in the storm on his back – hold A to keep
+  your grip (`rideGrip`; you slide back and the shake grows as it drops, but you can't fall) – then a white flash,
+  out above the clouds (`bgAbove`: the lake's peak layout, the castle on the tallest), a small Cee'El Thar gliding to
+  the summit, fade.
+- **The summit** (area 35, bonfire at 36 = new spawn, "lake" music) and **Glargon's castle** (area 36: crystals, the
+  altar, the floating book `bookImgs`, Glargon `glargon2`). His lines (`GLARGON_1`, `GLARGON_2`), a zap, then
+  `cressida = true`: the helmet comes off (`unhelmImgs`, pState "unhelm") – or, in the samurai armour, it won't
+  (the contract binds it; her hair shows when the armour comes off). Cressida's look is a full second set of player
+  frames (`kc*`, `haired()`, built with `Q.HAIR`), used whenever `cressida && !armourOn`. Roll/death frames keep
+  the old rig (helmet). Flags 31–34: skullLit, cedricDone, flownToGlargon, cressida.
+- **Note:** there's no way back down from the summit yet – the map/travel comes later.
+
 ### Later
 - Glargon at the top of the mountain (the glass of wine). A way back to earlier areas later (like Dark Souls' crow).
 - The Shrine of the Justicar (the pardon; your friend's name). Enemies of the Shadowed Men.

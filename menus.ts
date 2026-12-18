@@ -281,7 +281,7 @@ function drawKeyItems() {
         printLines(HORN_DESC, y + 16, 13)
         y += 46
     }
-    if (hasTalisman) {
+    if (hasTalisman && !(skullLit)) {
         m.drawTransparentImage(talismanImg, 6, y)
         m.print("CULT TALISMAN", 22, y, 1)
         printLines(TALISMAN_DESC, y + 16, 13)

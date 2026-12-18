@@ -319,21 +319,13 @@ function isFrozen(): boolean {
     return pState == "frozen"
 }
 // the Focus dash leaves a fading shadow of you behind
-let ghostSrc: Image[] = []
-let ghostDst: Image[] = []
 function dashGhost() {
-    let src = knight.image
-    let k = ghostSrc.indexOf(src)
-    if (k < 0) {
-        let g = src.clone()
-        for (let c = 1; c <= 14; c++) {
-            g.replace(c, 12)
-        }
-        ghostSrc.push(src)
-        ghostDst.push(g)
-        k = ghostSrc.length - 1
+    // (made fresh each time: the knight's picture is a new flipped copy every frame, so it can't be cached)
+    let g = knight.image.clone()
+    for (let c = 1; c <= 14; c++) {
+        g.replace(c, 12)
     }
-    let gh = sprites.create(ghostDst[k], SpriteKind.Smoulder)
+    let gh = sprites.create(g, SpriteKind.Smoulder)
     gh.setPosition(knight.x, knight.y)
     gh.z = 9
     gh.lifespan = 120

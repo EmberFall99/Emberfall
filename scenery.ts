@@ -59,7 +59,7 @@ function updateScenery() {
     // the lake: Glargon's note
     note.setFlag(SpriteFlag.Invisible, area != 7)
     // Ashen Forde: the uncorrupted bandit (church, then the treehouse) and the veiled merchant
-    friend.setFlag(SpriteFlag.Invisible, !(area == 12 && !(banditMet) || area == 16 && banditMet && !(banditGone) || friendInSquare()))
+    friend.setFlag(SpriteFlag.Invisible, !(area == 12 && !(banditMet) || area == 16 && banditMet && !(banditGone) || friendInSquare() || cedricInSquare()))
     if (area == 32) {
         if (gameState != "cutscene") {
             friend.setImage(friendTalkL)
@@ -86,6 +86,7 @@ function updateScenery() {
     }
     updateRedHandScenery()
     updateSacrificeScenery()
+    updateJourneyScenery()
     updateArmourLook()
     talkTarget = ""
     if (gameState == "play" && isFree() && py == 0) {
@@ -119,6 +120,16 @@ function updateScenery() {
             talkTarget = "woman"
         } else if (area == 32 && hasTalisman && !(cultDoorOpen) && px > CULT_DOOR_X - 12) {
             talkTarget = "cultdoor"
+        } else if (area == 34 && sacrificeDead && hasTalisman && !(skullLit) && px > 104) {
+            talkTarget = "skull"
+        } else if (cedricInSquare() && Math.abs(px - FRIEND_FOLKE_X) < 18) {
+            talkTarget = "cedric"
+        } else if (area == 32 && skullLit && Math.abs(px - LETTER_X) < 10) {
+            talkTarget = "letter3"
+        } else if (area == 35 && Math.abs(px - CASTLE_DOOR_X) < 10) {
+            talkTarget = "enter"
+        } else if (area == 36 && !(cressida) && Math.abs(px - GLARGON_X) < 24) {
+            talkTarget = "glargon2"
         }
     }
     talkPrompt.setFlag(SpriteFlag.Invisible, talkTarget == "")
@@ -130,7 +141,19 @@ function updateScenery() {
         talkPrompt.setPosition(note.x, 86)
     } else if (talkTarget == "enter") {
         talkPrompt.setImage(txtEnter)
-        talkPrompt.setPosition(area == 31 ? HALL_DOOR_X : DOOR_X, GROUND - 36)
+        talkPrompt.setPosition(area == 31 ? HALL_DOOR_X : (area == 35 ? CASTLE_DOOR_X : DOOR_X), GROUND - 36)
+    } else if (talkTarget == "skull") {
+        talkPrompt.setImage(txtPlace)
+        talkPrompt.setPosition(126, GROUND - 40)
+    } else if (talkTarget == "cedric") {
+        talkPrompt.setImage(txtTalk)
+        talkPrompt.setPosition(FRIEND_FOLKE_X, GROUND - 32)
+    } else if (talkTarget == "letter3") {
+        talkPrompt.setImage(txtRead)
+        talkPrompt.setPosition(LETTER_X, 86)
+    } else if (talkTarget == "glargon2") {
+        talkPrompt.setImage(txtTalk)
+        talkPrompt.setPosition(GLARGON_X, GROUND - 46)
     } else if (talkTarget == "cultdoor") {
         talkPrompt.setImage(txtOpen)
         talkPrompt.setPosition(CULT_DOOR_X + 6, GROUND - 56)
@@ -318,8 +341,8 @@ function drawHud() {
             h.fillRect(f * 6 + 1, 17, 3, 4, 12)
         }
     }
-    hud.setFlag(SpriteFlag.Invisible, gameState == "title")
-    embersHud.setFlag(SpriteFlag.Invisible, gameState == "title")
+    hud.setFlag(SpriteFlag.Invisible, gameState == "title" || inFlight)
+    embersHud.setFlag(SpriteFlag.Invisible, gameState == "title" || inFlight)
     let eh = embersHud.image
     eh.fill(0)
     let et = "" + souls

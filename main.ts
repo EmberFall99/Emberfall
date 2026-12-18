@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- version
 // shown on the title screen; bump it with every update
-let VERSION = "v0.12.3"
+let VERSION = "v0.13.0"
 
 // ---------------------------------------------------------------- the main loop
 game.onUpdateInterval(33, function () {
@@ -112,6 +112,17 @@ scBreath.setFlag(SpriteFlag.Invisible, true)
 scBreath.z = 9
 let glaiveItem = sprites.create(glaiveImg, SpriteKind.Scenery)
 glaiveItem.setFlag(SpriteFlag.Invisible, true)
+// chunk 9: Glargon's letter in the square, Glargon (and his book) in the castle, the HOLD A prompt for the flight
+let letterItem = sprites.create(noteImg, SpriteKind.Scenery)
+letterItem.setFlag(SpriteFlag.Invisible, true)
+let glargon2 = sprites.create(wizardImg, SpriteKind.Scenery)
+glargon2.setFlag(SpriteFlag.Invisible, true)
+let book = sprites.create(bookImgs[0], SpriteKind.Scenery)
+book.setFlag(SpriteFlag.Invisible, true)
+book.z = 5
+let holdPrompt = sprites.create(txtHoldA, SpriteKind.Scenery)
+holdPrompt.setFlag(SpriteFlag.Invisible, true)
+holdPrompt.z = 100
 let hearth = sprites.create(hearthImgs[0], SpriteKind.Scenery)
 hearth.setFlag(SpriteFlag.Invisible, true)
 let woman = sprites.create(womanImgs[0], SpriteKind.Scenery)

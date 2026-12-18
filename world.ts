@@ -115,12 +115,22 @@ function goToArea(n: number) {
         scene.setBackgroundImage(bgFolke)
     } else if (area == 31) {
         scene.setBackgroundImage(bgCult)
+    } else if (area == 32 && skullLit) {
+        scene.setBackgroundImage(bgSquareDragon)
     } else if (area == 32 && cultDoorOpen) {
         scene.setBackgroundImage(bgSquareOpen)
     } else if (area == 32) {
         scene.setBackgroundImage(bgSquare)
+    } else if (area == 34 && skullLit) {
+        scene.setBackgroundImage(bgAltarLit)
     } else if (area == 34) {
         scene.setBackgroundImage(bgAltar)
+    } else if (area == 35) {
+        scene.setBackgroundImage(bgSummit)
+    } else if (area == 36) {
+        scene.setBackgroundImage(bgCastle)
+    } else if (area == 37) {
+        scene.setBackgroundImage(bgStorm)
     } else if (area == 33) {
         scene.setBackgroundImage(bgHallInside)
     } else if (area == 25) {
@@ -150,6 +160,8 @@ function goToArea(n: number) {
         fireX = CAMP_FIRE_X
     } else if (area == 32) {
         fireX = SQUARE_FIRE_X
+    } else if (area == 35) {
+        fireX = SUMMIT_FIRE_X
     } else {
         fireX = 30
     }
@@ -245,7 +257,7 @@ function setupEnemy(i: number) {
     }
 }
 function hasBonfire(): boolean {
-    return area == 1 || area == 3 || area == 7 || area == 16 || area == 18 || area == 23 || area == 32
+    return area == 1 || area == 3 || area == 7 || area == 16 || area == 18 || area == 23 || area == 32 || area == 35
 }
 function rest() {
     clearFrost()
@@ -291,9 +303,12 @@ function musicFor(): string {
         return "wind"
     } else if (dragonT >= 0) {
         return "silence"
-    } else if (area == 33) {
-        // inside the warded room: just the fire
+    } else if (area == 33 || area == 37) {
+        // inside the warded room: just the fire. In the sky: just the wind
         return "silence"
+    } else if (area == 35 || area == 36) {
+        // the summit, above the clouds, and Glargon's castle
+        return "lake"
     } else if ((area == 29 || area == 30) && dragonDone || area == 31 || area == 32) {
         return "wind"
     } else if (gameState == "title" || area <= 5) {

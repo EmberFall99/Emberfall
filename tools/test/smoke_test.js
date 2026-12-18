@@ -777,5 +777,54 @@ check('the breath itself catches all seven bandits, even the one at the far end'
   W.set('forceRoll', 0);
 }
 
+// ---- chunk 9: the road to Glargon
+{
+  const J = load(JSON.parse(JSON.stringify(G.store)));
+  J.set('dragonDone', true); J.set('hasTalisman', true); J.set('cultDoorOpen', true); J.set('sacrificeDead', true); J.set('hasGlaive', true);
+  J.set('banditMet', true); J.set('friendFolkeDone', true); J.set('gameState', 'play');
+  const go = (a, x) => { J.get('goToArea(' + a + ')'); J.set('px', x); J.set('py', 0); J.set('pState', 'idle'); J.keys.delete('A'); J.set('waitRelease', false); J.set('aHeld', 0); J.run(3); };
+  const tapA = () => { J.keys.add('A'); J.tick(); J.keys.delete('A'); };
+  go(34, 120);
+  check('at the altar: "A: Place" the talisman in the skull\'s jaws', J.get('talkTarget') == 'skull');
+  tapA(); J.run(20);
+  check('...its eyes light up', J.get('skullLit') && J.get('gameState') == 'play');
+  J.set('pState', 'idle'); J.run(3); J.press('menu'); J.press('right'); J.press('right');
+  check('...and the talisman is gone from your key items', J.get('menuPage') == 2); J.press('B'); J.run(2);
+  go(32, 112);
+  check('outside: Cee\'El Thar by the bonfire, Cedric waiting, a letter', J.get('cedricInSquare()') && !J.get('friend').flags.inv && !J.get('letterItem').flags.inv && J.get('talkTarget') == 'cedric');
+  J.printed.length = 0; tapA(); J.run(60);
+  check('Cedric: "...I am Cedric... The Shadow of Aerith..."', J.get('cedricDone') && J.printed.some(t => t.indexOf('Cedric') >= 0) && J.printed.some(t => t.indexOf('Aerith') >= 0) && J.get('friend').flags.inv);
+  go(32, J.get('LETTER_X'));
+  check('Glargon\'s letter', J.get('talkTarget') == 'letter3');
+  J.printed.length = 0; J.set('forceChoice', 1); tapA(); J.run(30);
+  check('..."Be warned - he\'s a fast flyer."', J.printed.some(t => t.indexOf('Be warned') >= 0));
+  J.set('forceChoice', 0);
+  check('the flight: then the summit, above the clouds', J.get('area') == 35 && J.get('flownToGlargon') && J.get('gameState') == 'play' && !J.get('inFlight') && J.get('hasBonfire()'));
+  go(35, J.get('CASTLE_DOOR_X'));
+  check('Glargon\'s door', J.get('talkTarget') == 'enter');
+  tapA(); J.run(4);
+  check('...inside: crystals, the altar, the book, Glargon', J.get('area') == 36 && !J.get('glargon2').flags.inv && !J.get('book').flags.inv);
+  J.set('waitRelease', false); J.set('aHeld', 0); J.set('px', J.get('GLARGON_X') - 20); J.run(3);
+  check('...he wants a word', J.get('talkTarget') == 'glargon2');
+  J.printed.length = 0; J.set('armourOn', false); tapA(); J.run(80);
+  check('"You are Cressida, the undying Phoenix of the ninth order."', J.get('cressida') && J.printed.some(t => t.indexOf('Cressida') >= 0) && J.get('gameState') == 'play');
+  J.set('loadout', 0); J.set('pState', 'idle'); J.run(2);
+  check('...the helmet comes off: red hair', J.get('kcIdle1').indexOf(J.get('haired')(J.get('kIdle1')[0])) >= 0 && J.get('haired')(J.get('kIdle1')[0]) !== J.get('kIdle1')[0]);
+  const K9 = load(JSON.parse(JSON.stringify(J.store)));
+  check('...all of it saved', K9.get('skullLit') && K9.get('cedricDone') && K9.get('flownToGlargon') && K9.get('cressida'));
+  // in the samurai armour, the helmet won't come off
+  const A9 = load(JSON.parse(JSON.stringify(J.store)));
+  A9.set('cressida', false); A9.set('armourOn', true); A9.get('goToArea(36)'); A9.set('gameState', 'play'); A9.keys.delete('A'); A9.set('waitRelease', false); A9.set('aHeld', 0);
+  A9.set('px', A9.get('GLARGON_X') - 20); A9.set('pState', 'idle'); A9.run(3);
+  A9.keys.add('A'); A9.tick(); A9.keys.delete('A'); let sawTug = false;
+  for (let t = 0; t < 80; t++) { A9.tick(); if (A9.get('pState') == 'unhelm' && A9.get('unhelmStage') == 3) sawTug = true; }
+  check('...in the samurai armour, it won\'t come off', (sawTug || A9.get('unhelmStage') == 3) && A9.get('cressida'));
+  // never met him in the church: no Cedric
+  const N9 = load(JSON.parse(JSON.stringify(G.store)));
+  N9.set('skullLit', true); N9.set('banditMet', false); N9.get('goToArea(32)');
+  check('never spoke to him: no Cedric in the square', !N9.get('cedricInSquare()') && N9.get('friend').flags.inv);
+  check('his first words no longer call you "brother"', N9.get('BANDIT1').indexOf('brother') < 0);
+}
+
 console.log(failures ? failures + ' check(s) FAILED' : 'All checks passed');
 process.exit(failures ? 1 : 0);

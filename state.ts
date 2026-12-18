@@ -305,3 +305,15 @@ let glaiveSlain: boolean[] = []
 for (let gs = 0; gs <= eType.length - 1; gs++) {
     glaiveSlain.push(false)
 }
+// chunk 9: the road to Glargon (pixrig10.py) - area 35 the summit, 36 Glargon's castle, 37 the sky (the flight)
+let SUMMIT_FIRE_X = 36
+let CASTLE_DOOR_X = 132
+let ALTAR_X = 104
+let GLARGON_X = 126
+let LETTER_X = 92
+let skullLit = false
+let cedricDone = false
+let flownToGlargon = false
+// your memories are back: you are Cressida. Helmet off (unless the samurai armour's contract holds it on)
+let cressida = false
+let inFlight = false

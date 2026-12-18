@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- story: dialogue, cutscenes, fades
 let G1 = "Good heavens. Is that - a kindling? No, something else. Where did you get those embers? Surely you didn't slay the Warden? No matter. Let me out will you, old chap? I dread to think how long it's been."
 let G2 = "Much better. What a state it is around here. You know, for the longest time there was a horrible smell. Anyway, you wouldn't want to stay much longer around here. Come. We'll go together."
-let BANDIT1 = "You're late. I'd tell you how long I've been waiting here for you, but I can't remember. Did you find Glargon? Good. It's best we make our way there. My legs feel a little numb. We're not Kindlings, brother. We are destined for more. Our adventure finally begins. I will stick to the shadows. You brave the beaten path."
+let BANDIT1 = "You're late. I'd tell you how long I've been waiting here for you, but I can't remember. Did you find Glargon? Good. It's best we make our way there. My legs feel a little numb. We're not Kindlings, friend. We are destined for more. Our adventure finally begins. I will stick to the shadows. You brave the beaten path."
 // Folkewood, by the bonfire in the square (Charlie's words). The dagger lines only if you carry the Rusted Dagger.
 // the woman in the warded room (Charlie's words) - and nothing else
 let WOMAN_LINE = "How did you get in here? I cast a warding spell. Oh, you must be... No... Never mind. At least you're not one of those forsaken cultists. They worship the beast. The great Frost Dragon Cee'El Thar. Madness, they've been driven to madness."
@@ -134,6 +134,17 @@ function startScene(target: string) {
             banditTreeScene()
         } else if (target == "friend2") {
             banditSquareScene()
+        } else if (target == "skull") {
+            placeTalisman()
+            gameState = "play"
+            waitRelease = true
+        } else if (target == "cedric") {
+            cedricScene()
+        } else if (target == "letter3") {
+            say("A note", LETTER3_TEXT)
+            flightScene()
+        } else if (target == "glargon2") {
+            glargonReveal()
         } else if (target == "woman") {
             pDir = 1
             say("???", WOMAN_LINE)
@@ -238,6 +249,10 @@ function banditSquareScene() {
         say("???", BANDIT3_YES)
     } else {
         say("???", BANDIT3_NO)
+    }
+    if (skullLit) {
+        // you never stopped to talk on the way in: he has more to tell you now
+        cedricSpeech()
     }
     fadeOut(false)
     friendFolkeDone = true
